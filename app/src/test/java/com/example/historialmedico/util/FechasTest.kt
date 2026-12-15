@@ -2,6 +2,7 @@ package com.example.historialmedico.util
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Calendar
 import java.util.TimeZone
 
 class FechasTest {
@@ -63,4 +64,33 @@ class FechasTest {
     fun diaVisible_diaDeUnDigitoSinCero() {
         assertEquals("Jueves 1 de enero", Fechas.diaVisible("2026-01-01"))
     }
+
+    @Test
+    fun fechaDeLaToma_sonoALaHora_esElMismoDia() = conZonaDeChile {
+        val ahora = millisLocales(2026, 12, 15, 8, 0)
+        assertEquals("2026-12-15", Fechas.fechaDeLaToma(480, ahora))
+    }
+
+    //la de las 23:30 que llego atrasada a las 00:10 sigue siendo la toma de ayer
+    @Test
+    fun fechaDeLaToma_atrasadaPasadaLaMedianoche_esElDiaAnterior() = conZonaDeChile {
+        val ahora = millisLocales(2026, 12, 16, 0, 10)
+        assertEquals("2026-12-15", Fechas.fechaDeLaToma(1410, ahora))
+    }
+
+    private fun conZonaDeChile(prueba: () -> Unit) {
+        val zonaOriginal = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Santiago"))
+        try {
+            prueba()
+        } finally {
+            TimeZone.setDefault(zonaOriginal)
+        }
+    }
+
+    private fun millisLocales(anio: Int, mes: Int, dia: Int, hora: Int, minuto: Int): Long =
+        Calendar.getInstance().apply {
+            clear()
+            set(anio, mes - 1, dia, hora, minuto)
+        }.timeInMillis
 }

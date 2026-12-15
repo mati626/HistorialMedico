@@ -77,4 +77,12 @@ object Fechas{
         val calendario = Calendar.getInstance().apply { timeInMillis = millis }
         return calendario.get(Calendar.HOUR_OF_DAY) * 60 + calendario.get(Calendar.MINUTE)
     }
+
+    //dia de la toma de una alarma que sono en "ahora": sin exencion de bateria puede llegar
+    //hasta 1 h tarde, la de las 23:30 que suena a las 00:10 es la toma de ayer
+    fun fechaDeLaToma(hora: Int, ahora: Long): String {
+        val calendario = Calendar.getInstance().apply { timeInMillis = ahora }
+        if (minutosDelDia(ahora) < hora) calendario.add(Calendar.DAY_OF_YEAR, -1)
+        return millisAIso(calendario.timeInMillis)
+    }
 }
