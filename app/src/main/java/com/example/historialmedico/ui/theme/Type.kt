@@ -7,30 +7,60 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.historialmedico.R
 
-val interFontFamily = FontFamily(
-    Font(R.font.inter_light, FontWeight.Light),
-    Font(R.font.inter, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_bold, FontWeight.Bold)
+//un archivo por grosor: con minSdk 24 Android no lee la fuente variable
+val nunitoFontFamily = FontFamily(
+    Font(R.font.nunito_regular, FontWeight.Normal),
+    Font(R.font.nunito_medium, FontWeight.Medium),
+    Font(R.font.nunito_semibold, FontWeight.SemiBold),
+    Font(R.font.nunito_bold, FontWeight.Bold),
+    Font(R.font.nunito_extrabold, FontWeight.ExtraBold)
 )
 
 private val base = Typography()
 
-//los 15 estilos usan Inter: botones, pestañas y dialogos toman los que antes faltaban
+//los 15 estilos usan Nunito, que se ve mas chica que Inter: por eso el texto sube un punto y va en Medium
 val Typography = Typography(
-    displayLarge = base.displayLarge.copy(fontFamily = interFontFamily),
-    displayMedium = base.displayMedium.copy(fontFamily = interFontFamily),
-    displaySmall = base.displaySmall.copy(fontFamily = interFontFamily),
-    headlineLarge = base.headlineLarge.copy(fontFamily = interFontFamily),
-    headlineMedium = base.headlineMedium.copy(fontFamily = interFontFamily),
-    headlineSmall = base.headlineSmall.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Medium),
-    titleLarge = base.titleLarge.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Bold),
-    titleMedium = base.titleMedium.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Medium),
-    titleSmall = base.titleSmall.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Medium),
-    bodyLarge = base.bodyLarge.copy(fontFamily = interFontFamily, letterSpacing = 0.1.sp),
-    bodyMedium = base.bodyMedium.copy(fontFamily = interFontFamily, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.1.sp),
-    bodySmall = base.bodySmall.copy(fontFamily = interFontFamily, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.1.sp),
-    labelLarge = base.labelLarge.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Medium),
-    labelMedium = base.labelMedium.copy(fontFamily = interFontFamily),
-    labelSmall = base.labelSmall.copy(fontFamily = interFontFamily)
+    displayLarge = base.displayLarge.copy(fontFamily = nunitoFontFamily),
+    displayMedium = base.displayMedium.copy(fontFamily = nunitoFontFamily),
+    displaySmall = base.displaySmall.copy(fontFamily = nunitoFontFamily),
+    headlineLarge = base.headlineLarge.copy(fontFamily = nunitoFontFamily, fontWeight = FontWeight.ExtraBold),
+    headlineMedium = base.headlineMedium.copy(fontFamily = nunitoFontFamily, fontWeight = FontWeight.ExtraBold),
+    headlineSmall = base.headlineSmall.copy(fontFamily = nunitoFontFamily, fontWeight = FontWeight.ExtraBold),
+    titleLarge = base.titleLarge.copy(fontFamily = nunitoFontFamily, fontWeight = FontWeight.ExtraBold),
+    titleMedium = base.titleMedium.copy(
+        fontFamily = nunitoFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 17.sp,
+        lineHeight = 24.sp
+    ),
+    titleSmall = base.titleSmall.copy(fontFamily = nunitoFontFamily, fontWeight = FontWeight.Bold),
+    bodyLarge = base.bodyLarge.copy(
+        fontFamily = nunitoFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 17.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.1.sp
+    ),
+    bodyMedium = base.bodyMedium.copy(
+        fontFamily = nunitoFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.1.sp
+    ),
+    bodySmall = base.bodySmall.copy(
+        fontFamily = nunitoFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp
+    ),
+    labelLarge = base.labelLarge.copy(
+        fontFamily = nunitoFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 15.sp,
+        lineHeight = 20.sp
+    ),
+    labelMedium = base.labelMedium.copy(fontFamily = nunitoFontFamily, fontWeight = FontWeight.SemiBold),
+    labelSmall = base.labelSmall.copy(fontFamily = nunitoFontFamily, fontWeight = FontWeight.SemiBold)
 )

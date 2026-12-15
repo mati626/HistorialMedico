@@ -7,38 +7,47 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+//las tarjetas usan large y los cuadros de los iconos medium
 private val FormasApp = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 //se definen todos los colores que usa Material: los que faltan salen lavanda de la plantilla
 private val ColoresClaros = lightColorScheme(
-    primary = AzulPrincipal,
+    primary = VerdePrincipal,
     onPrimary = Color.White,
-    primaryContainer = AzulSuave,
-    onPrimaryContainer = AzulTexto,
-    secondary = AzulOscuro,
+    primaryContainer = VerdeSuave,
+    onPrimaryContainer = VerdeTexto,
+    secondary = VerdeOscuro,
     onSecondary = Color.White,
-    secondaryContainer = AzulSuave,
-    onSecondaryContainer = AzulTexto,
-    tertiary = AzulOscuro,
+    secondaryContainer = VerdeSuave,
+    onSecondaryContainer = VerdeTexto,
+    tertiary = LavandaTexto,
     onTertiary = Color.White,
-    tertiaryContainer = AzulSuave,
-    onTertiaryContainer = AzulTexto,
+    tertiaryContainer = LavandaSuave,
+    onTertiaryContainer = LavandaTexto,
+    error = RojoError,
+    onError = Color.White,
+    errorContainer = CoralSuave,
+    onErrorContainer = CoralTexto,
     background = FondoClaro,
     onBackground = TextoPrincipal,
     surface = SuperficieClara,
     onSurface = TextoPrincipal,
     surfaceVariant = SuperficieGris,
     onSurfaceVariant = TextoSecundario,
-    surfaceTint = AzulPrincipal,
+    surfaceTint = VerdePrincipal,
     outline = BordeClaro,
     outlineVariant = BordeSuaveClaro,
     surfaceContainerLowest = SuperficieClara,
@@ -49,25 +58,29 @@ private val ColoresClaros = lightColorScheme(
 )
 
 private val ColoresOscuros = darkColorScheme(
-    primary = AzulClaro,
-    onPrimary = AzulSobreClaro,
-    primaryContainer = AzulOscuro,
-    onPrimaryContainer = AzulSuave,
-    secondary = AzulClaro,
-    onSecondary = AzulSobreClaro,
-    secondaryContainer = AzulSecundarioOscuro,
-    onSecondaryContainer = AzulSuave,
-    tertiary = AzulClaro,
-    onTertiary = AzulSobreClaro,
-    tertiaryContainer = AzulSecundarioOscuro,
-    onTertiaryContainer = AzulSuave,
+    primary = VerdeClaro,
+    onPrimary = VerdeSobreClaro,
+    primaryContainer = VerdeProfundo,
+    onPrimaryContainer = VerdeTextoClaro,
+    secondary = VerdeSecundarioClaro,
+    onSecondary = VerdeSobreClaro,
+    secondaryContainer = VerdeProfundo,
+    onSecondaryContainer = VerdeTextoClaro,
+    tertiary = LavandaTextoClaro,
+    onTertiary = LavandaProfunda,
+    tertiaryContainer = LavandaProfunda,
+    onTertiaryContainer = LavandaTextoClaro,
+    error = RojoClaro,
+    onError = RojoSobreClaro,
+    errorContainer = CoralProfundo,
+    onErrorContainer = CoralTextoClaro,
     background = FondoOscuro,
     onBackground = TextoClaro,
     surface = SuperficieOscura,
     onSurface = TextoClaro,
     surfaceVariant = SuperficieOscuraMaxima,
     onSurfaceVariant = TextoSecundarioOscuro,
-    surfaceTint = AzulClaro,
+    surfaceTint = VerdeClaro,
     outline = BordeOscuro,
     outlineVariant = BordeSuaveOscuro,
     surfaceContainerLowest = FondoOscuro,
@@ -77,15 +90,64 @@ private val ColoresOscuros = darkColorScheme(
     surfaceContainerHighest = SuperficieOscuraMaxima
 )
 
+//fondo suave y el color que va encima, para iconos y avatares
+@Immutable
+data class Tono(val fondo: Color, val contenido: Color)
+
+//colores que Material no trae: uno por seccion y los del resumen de Hoy
+@Immutable
+data class ColoresExtra(
+    val verde: Tono,
+    val lavanda: Tono,
+    val ambar: Tono,
+    val azul: Tono,
+    val resumen: Tono,
+    val fechaResumen: Color,
+    val barraLlena: Color,
+    val barraVacia: Color
+)
+
+private val ExtraClaros = ColoresExtra(
+    verde = Tono(VerdeSuave, VerdeTexto),
+    lavanda = Tono(LavandaSuave, LavandaTexto),
+    ambar = Tono(AmbarSuave, AmbarTexto),
+    azul = Tono(AzulSuave, AzulTexto),
+    resumen = Tono(VerdePrincipal, Color.White),
+    fechaResumen = VerdeSuave,
+    barraLlena = Color.White,
+    barraVacia = BarraVaciaClara
+)
+
+private val ExtraOscuros = ColoresExtra(
+    verde = Tono(VerdeProfundo, VerdeTextoClaro),
+    lavanda = Tono(LavandaProfunda, LavandaTextoClaro),
+    ambar = Tono(AmbarProfundo, AmbarTextoClaro),
+    azul = Tono(AzulProfundo, AzulTextoClaro),
+    resumen = Tono(VerdeResumen, TextoResumen),
+    fechaResumen = FechaResumen,
+    barraLlena = VerdeClaro,
+    barraVacia = BarraVaciaOscura
+)
+
+private val LocalColoresExtra = staticCompositionLocalOf { ExtraClaros }
+
+//se usa igual que colorScheme, por ejemplo MaterialTheme.coloresExtra.lavanda
+val MaterialTheme.coloresExtra: ColoresExtra
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalColoresExtra.current
+
 @Composable
 fun HistorialMedicoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) ColoresOscuros else ColoresClaros,
-        typography = Typography,
-        shapes = FormasApp,
-        content = content
-    )
+    CompositionLocalProvider(LocalColoresExtra provides if (darkTheme) ExtraOscuros else ExtraClaros) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) ColoresOscuros else ColoresClaros,
+            typography = Typography,
+            shapes = FormasApp,
+            content = content
+        )
+    }
 }

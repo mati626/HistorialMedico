@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,11 +37,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.historialmedico.data.Medicamento
+import com.example.historialmedico.ui.theme.Tono
+import com.example.historialmedico.ui.theme.coloresExtra
 
 //piezas que comparten las listas y los detalles del historial
 
@@ -181,22 +186,67 @@ internal fun TarjetaLista(onClick: () -> Unit, contenido: @Composable ColumnScop
     }
 }
 
-//circulo con la inicial, ayuda a reconocer al paciente de un vistazo
+//cuadro con la inicial y el color del paciente, ayuda a reconocerlo de un vistazo
 //el nombre ya esta al lado, por eso el lector de pantalla no lee la letra
 @Composable
-internal fun AvatarInicial(nombre: String) {
+internal fun AvatarInicial(nombre: String, tono: Tono) {
     Box(
         modifier = Modifier
-            .size(48.dp)
-            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+            .size(52.dp)
+            .background(tono.fondo, MaterialTheme.shapes.medium)
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center
     ) {
         Text(
             nombre.trim().take(1).uppercase(),
             style = MaterialTheme.typography.titleLarge,
+            color = tono.contenido
+        )
+    }
+}
+
+//sale del id y no de la posicion, asi el color no cambia al agregar o borrar otro paciente
+@Composable
+internal fun tonoPaciente(id: Long): Tono {
+    val extra = MaterialTheme.coloresExtra
+    val tonos = listOf(extra.verde, extra.lavanda, extra.ambar, extra.azul)
+    return tonos[(id - 1).mod(tonos.size)]
+}
+
+//icono sobre un cuadro de color, dice de un vistazo de que seccion es la tarjeta
+@Composable
+internal fun IconoConFondo(icono: Painter, tono: Tono, tamano: Dp = 48.dp) {
+    Box(
+        modifier = Modifier
+            .size(tamano)
+            .background(tono.fondo, MaterialTheme.shapes.medium),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icono, contentDescription = null, tint = tono.contenido, modifier = Modifier.size(tamano * 0.55f))
+    }
+}
+
+//aviso corto con fondo rojo suave, el icono lo hace notar y el texto dice que pasa
+@Composable
+internal fun EtiquetaAviso(texto: String) {
+    Row(
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.errorContainer, CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Filled.Warning,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            texto,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
+            color = MaterialTheme.colorScheme.onErrorContainer
         )
     }
 }
