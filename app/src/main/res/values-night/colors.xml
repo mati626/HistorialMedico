@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- mismo fondo que FondoOscuro de Theme.kt -->
-    <color name="fondo">#FF111417</color>
+    <color name="fondo">#FF101615</color>
 </resources>
