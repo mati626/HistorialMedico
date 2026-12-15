@@ -39,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -111,6 +112,15 @@ fun PacienteDetalleScreen(
     var editandoFicha by rememberSaveable { mutableStateOf(false) }
     //guarda lo escrito en un formulario aunque se cambie de pestaña
     val estados = rememberSaveableStateHolder()
+    //los avisa el formulario abierto y se mantienen aunque este en otra pestaña
+    var cambiosHistorial by rememberSaveable { mutableStateOf(false) }
+    var cambiosFicha by rememberSaveable { mutableStateOf(false) }
+    //lo que se iba a hacer cuando se pregunto si salir sin guardar
+    var alConfirmarSalida by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    fun siSaleSinGuardar(hayCambios: Boolean, accion: () -> Unit) {
+        if (hayCambios) alConfirmarSalida = accion else accion()
+    }
 
     fun abrir(nueva: Seccion?) {
         //al cerrar una lista se borra lo guardado, asi despues no aparece un formulario viejo
@@ -119,10 +129,12 @@ fun PacienteDetalleScreen(
         detalleId = null
         agregando = false
         editando = false
+        cambiosHistorial = false
     }
 
     //cada llamada vuelve un paso: formulario, detalle, lista y tarjetas
     fun volver() {
+        cambiosHistorial = false
         when {
             agregando -> agregando = false
             editando -> editando = false
@@ -135,16 +147,30 @@ fun PacienteDetalleScreen(
     fun cerrarFicha() {
         estados.removeState(Pestana.FICHA.name)
         editandoFicha = false
+        cambiosFicha = false
     }
+
+    //un formulario en otra pestaña tambien se pierde al salir del paciente
+    fun salirDelPaciente() = siSaleSinGuardar(cambiosHistorial || cambiosFicha) { onBack() }
 
     BackHandler {
         //atras primero cierra lo abierto, despues vuelve a Hoy y desde Hoy a Pacientes
         when {
-            pestana == Pestana.HISTORIAL && seccion != null -> volver()
-            pestana == Pestana.FICHA && editandoFicha -> cerrarFicha()
+            pestana == Pestana.HISTORIAL && seccion != null -> siSaleSinGuardar(cambiosHistorial) { volver() }
+            pestana == Pestana.FICHA && editandoFicha -> siSaleSinGuardar(cambiosFicha) { cerrarFicha() }
             pestana != Pestana.HOY -> pestana = Pestana.HOY
-            else -> onBack()
+            else -> salirDelPaciente()
         }
+    }
+
+    alConfirmarSalida?.let { accion ->
+        ConfirmarSalir(
+            onSalir = {
+                alConfirmarSalida = null
+                accion()
+            },
+            onSeguir = { alConfirmarSalida = null }
+        )
     }
 
     Scaffold(
@@ -161,7 +187,7 @@ fun PacienteDetalleScreen(
                     selected = pestana == Pestana.HISTORIAL,
                     onClick = {
                         //si ya esta en Historial, tocarlo de nuevo vuelve a las tarjetas
-                        if (pestana == Pestana.HISTORIAL) abrir(null)
+                        if (pestana == Pestana.HISTORIAL) siSaleSinGuardar(cambiosHistorial) { abrir(null) }
                         pestana = Pestana.HISTORIAL
                     },
                     icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
@@ -171,7 +197,7 @@ fun PacienteDetalleScreen(
                     selected = pestana == Pestana.FICHA,
                     onClick = {
                         //igual que Historial, tocarlo de nuevo cierra el formulario
-                        if (pestana == Pestana.FICHA && editandoFicha) cerrarFicha()
+                        if (pestana == Pestana.FICHA && editandoFicha) siSaleSinGuardar(cambiosFicha) { cerrarFicha() }
                         pestana = Pestana.FICHA
                     },
                     icon = { Icon(Icons.Filled.Person, contentDescription = null) },
@@ -197,7 +223,7 @@ fun PacienteDetalleScreen(
             val abierta = seccion
             when {
                 pestana == Pestana.HOY -> {
-                    EncabezadoPaciente(paciente, onCambiar = onBack)
+                    EncabezadoPaciente(paciente, onCambiar = { salirDelPaciente() })
                     PestanaHoy(
                         paciente,
                         medicamentoDao,
@@ -209,7 +235,7 @@ fun PacienteDetalleScreen(
                 }
 
                 pestana == Pestana.COMPARTIR -> {
-                    EncabezadoPaciente(paciente, onCambiar = onBack)
+                    EncabezadoPaciente(paciente, onCambiar = { salirDelPaciente() })
                     PestanaCompartir(
                         paciente,
                         medicamentoDao,
@@ -222,25 +248,27 @@ fun PacienteDetalleScreen(
                 pestana == Pestana.FICHA && editandoFicha -> {
                     BarraVolver(
                         titulo = if (ReglasPaciente.fichaCompleta(paciente)) "Editar ficha" else "Completar ficha",
-                        onVolver = { cerrarFicha() }
+                        onVolver = { siSaleSinGuardar(cambiosFicha) { cerrarFicha() } }
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         estados.SaveableStateProvider(Pestana.FICHA.name) {
-                            PacienteFormulario(
-                                perfilId = paciente.perfilId,
-                                inicial = paciente,
-                                pacientes = pacientes,
-                                onGuardar = {
-                                    onGuardarPaciente(it)
-                                    cerrarFicha()
-                                }
-                            )
+                            CompositionLocalProvider(LocalAvisarCambios provides { cambiosFicha = it }) {
+                                PacienteFormulario(
+                                    perfilId = paciente.perfilId,
+                                    inicial = paciente,
+                                    pacientes = pacientes,
+                                    onGuardar = {
+                                        onGuardarPaciente(it)
+                                        cerrarFicha()
+                                    }
+                                )
+                            }
                         }
                     }
                 }
 
                 pestana == Pestana.FICHA -> {
-                    EncabezadoPaciente(paciente, onCambiar = onBack)
+                    EncabezadoPaciente(paciente, onCambiar = { salirDelPaciente() })
                     PestanaFicha(
                         paciente = paciente,
                         onEditar = { editandoFicha = true },
@@ -258,69 +286,71 @@ fun PacienteDetalleScreen(
                             detalleId != null -> null
                             else -> abierta.titulo
                         },
-                        onVolver = { volver() }
+                        onVolver = { siSaleSinGuardar(cambiosHistorial) { volver() } }
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         estados.SaveableStateProvider(abierta.name) {
-                            when (abierta) {
-                                Seccion.MEDICAMENTOS -> MedicamentosSection(
-                                    dao = medicamentoDao,
-                                    alarmaDao = alarmaDao,
-                                    paciente = paciente,
-                                    detalleId = detalleId,
-                                    agregando = agregando,
-                                    editando = editando,
-                                    onVerDetalle = { detalleId = it },
-                                    onAgregar = { agregando = true },
-                                    onEditar = { editando = true },
-                                    onVolver = { volver() }
-                                )
+                            CompositionLocalProvider(LocalAvisarCambios provides { cambiosHistorial = it }) {
+                                when (abierta) {
+                                    Seccion.MEDICAMENTOS -> MedicamentosSection(
+                                        dao = medicamentoDao,
+                                        alarmaDao = alarmaDao,
+                                        paciente = paciente,
+                                        detalleId = detalleId,
+                                        agregando = agregando,
+                                        editando = editando,
+                                        onVerDetalle = { detalleId = it },
+                                        onAgregar = { agregando = true },
+                                        onEditar = { editando = true },
+                                        onVolver = { volver() }
+                                    )
 
-                                Seccion.HORAS_MEDICAS -> HorasMedicasSection(
-                                    dao = horaMedicaDao,
-                                    alarmaDao = alarmaDao,
-                                    examenDao = examenDao,
-                                    paciente = paciente,
-                                    detalleId = detalleId,
-                                    agregando = agregando,
-                                    editando = editando,
-                                    onVerDetalle = { detalleId = it },
-                                    onAgregar = { agregando = true },
-                                    onEditar = { editando = true },
-                                    onVolver = { volver() }
-                                )
+                                    Seccion.HORAS_MEDICAS -> HorasMedicasSection(
+                                        dao = horaMedicaDao,
+                                        alarmaDao = alarmaDao,
+                                        examenDao = examenDao,
+                                        paciente = paciente,
+                                        detalleId = detalleId,
+                                        agregando = agregando,
+                                        editando = editando,
+                                        onVerDetalle = { detalleId = it },
+                                        onAgregar = { agregando = true },
+                                        onEditar = { editando = true },
+                                        onVolver = { volver() }
+                                    )
 
-                                Seccion.EXAMENES -> ExamenesSection(
-                                    dao = examenDao,
-                                    horaMedicaDao = horaMedicaDao,
-                                    paciente = paciente,
-                                    detalleId = detalleId,
-                                    agregando = agregando,
-                                    editando = editando,
-                                    onVerDetalle = { detalleId = it },
-                                    onAgregar = { agregando = true },
-                                    onEditar = { editando = true },
-                                    onVolver = { volver() }
-                                )
+                                    Seccion.EXAMENES -> ExamenesSection(
+                                        dao = examenDao,
+                                        horaMedicaDao = horaMedicaDao,
+                                        paciente = paciente,
+                                        detalleId = detalleId,
+                                        agregando = agregando,
+                                        editando = editando,
+                                        onVerDetalle = { detalleId = it },
+                                        onAgregar = { agregando = true },
+                                        onEditar = { editando = true },
+                                        onVolver = { volver() }
+                                    )
 
-                                Seccion.PRESION -> PresionArterialSection(
-                                    dao = presionArterialDao,
-                                    paciente = paciente,
-                                    detalleId = detalleId,
-                                    agregando = agregando,
-                                    editando = editando,
-                                    onVerDetalle = { detalleId = it },
-                                    onAgregar = { agregando = true },
-                                    onEditar = { editando = true },
-                                    onVolver = { volver() }
-                                )
+                                    Seccion.PRESION -> PresionArterialSection(
+                                        dao = presionArterialDao,
+                                        paciente = paciente,
+                                        detalleId = detalleId,
+                                        agregando = agregando,
+                                        editando = editando,
+                                        onVerDetalle = { detalleId = it },
+                                        onAgregar = { agregando = true },
+                                        onEditar = { editando = true },
+                                        onVolver = { volver() }
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
                 else -> {
-                    EncabezadoPaciente(paciente, onCambiar = onBack)
+                    EncabezadoPaciente(paciente, onCambiar = { salirDelPaciente() })
                     TarjetasHistorial(
                         paciente,
                         medicamentoDao,

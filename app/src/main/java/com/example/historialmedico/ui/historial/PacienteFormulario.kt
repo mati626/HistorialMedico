@@ -75,6 +75,20 @@ fun PacienteFormulario(
     var mostrarSelectorFecha by remember { mutableStateOf(false) }
     //evita guardar dos veces si se toca Guardar dos veces seguidas
     var guardado by remember { mutableStateOf(false) }
+    //distinto de lo que tenia al abrir: se pregunta antes de salir sin guardar
+    AvisarCambios(
+        nombre != inicial?.nombre.orEmpty() ||
+                relacion != inicial?.relacion?.takeIf { it in ReglasPaciente.RELACIONES } ||
+                fechaNacimiento != inicial?.fechaNacimiento ||
+                sexo != inicial?.sexo ||
+                estadoCivil != inicial?.estadoCivil ||
+                prevision != inicial?.prevision ||
+                grupoSanguineo != inicial?.grupoSanguineo ||
+                alergias != inicial?.alergias.orEmpty() ||
+                enfermedades != inicial?.enfermedades.orEmpty() ||
+                contactoNombre != inicial?.contactoNombre.orEmpty() ||
+                contactoTelefono != inicial?.contactoTelefono.orEmpty()
+    )
 
     fun guardar() {
         if (guardado) return

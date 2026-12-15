@@ -62,6 +62,13 @@ fun PresionFormulario(
     var mostrarSelectorFechaHora by remember { mutableStateOf(false) }
     //evita guardar dos veces si se toca Guardar dos veces seguidas
     var guardado by remember { mutableStateOf(false) }
+    //distinto de lo que tenia al abrir: se pregunta antes de salir sin guardar
+    AvisarCambios(
+        sistolica != inicial?.sistolica?.toString().orEmpty() ||
+                diastolica != inicial?.diastolica?.toString().orEmpty() ||
+                pulso != inicial?.pulso?.toString().orEmpty() ||
+                fechaHora != inicial?.fechaHora
+    )
     val scanner = remember { Documentos.crearEscaner() }
 
     //reemplaza los 3 campos porque son una misma medicion, el usuario confirma al guardar
