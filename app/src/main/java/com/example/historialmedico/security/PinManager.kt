@@ -55,6 +55,12 @@ class PinManager(context: Context) {
         return ReglasIntentos.restante(fallidos, ahora - ultimo)
     }
 
+    //PIN e intentos, al borrar todos los datos. commit y no apply: al volver a abrir ya no hay PIN
+    @SuppressLint("ApplySharedPref")
+    fun borrar() {
+        prefs.edit().clear().commit()
+    }
+
     //commit y no apply: la cuenta de fallos queda en cero antes de seguir
     @SuppressLint("ApplySharedPref")
     fun reiniciarIntentos() {

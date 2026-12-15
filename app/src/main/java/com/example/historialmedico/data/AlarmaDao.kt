@@ -35,6 +35,10 @@ interface AlarmaDao {
     )
     suspend fun getIdsByPaciente(pacienteId: Long): List<Long>
 
+    //todas, para cancelarlas en el sistema antes de borrar los datos
+    @Query("SELECT id FROM alarmas")
+    suspend fun getTodosLosIds(): List<Long>
+
     @Query("SELECT * FROM alarmas WHERE id = :id")
     suspend fun getById(id: Long): Alarma?
 
