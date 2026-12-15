@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +50,7 @@ import com.example.historialmedico.data.PerfilDao
 import com.example.historialmedico.data.PresionArterialDao
 import com.example.historialmedico.data.ReglasPaciente
 import com.example.historialmedico.security.PinManager
+import com.example.historialmedico.ui.auth.BorrarDatosScreen
 import com.example.historialmedico.ui.auth.CambiarPinScreen
 import com.example.historialmedico.ui.components.AvisoPrivacidadScreen
 import com.example.historialmedico.ui.components.AvisoRecordatorios
@@ -70,6 +72,7 @@ fun PacientesScreen(
     controlTomaDao: ControlTomaDao,
     presionArterialDao: PresionArterialDao,
     pinManager: PinManager,
+    onBorrarTodo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var cargando by remember { mutableStateOf(true) }
@@ -161,6 +164,7 @@ fun PacientesScreen(
                     pacientes = pacientes,
                     alarmaDao = alarmaDao,
                     pinManager = pinManager,
+                    onBorrarTodo = onBorrarTodo,
                     modifier = modifier.safeDrawingPadding(),
                     onPacienteClick = { pacienteId = it.id },
                     onAgregar = { agregando = true }
@@ -175,6 +179,7 @@ private fun ListaPacientesScreen(
     pacientes: List<Paciente>,
     alarmaDao: AlarmaDao,
     pinManager: PinManager,
+    onBorrarTodo: () -> Unit,
     modifier: Modifier = Modifier,
     onPacienteClick: (Paciente) -> Unit,
     onAgregar: () -> Unit
@@ -184,6 +189,7 @@ private fun ListaPacientesScreen(
     val hoy = Fechas.millisAIso(rememberAhora())
     var leyendoAviso by rememberSaveable { mutableStateOf(false) }
     var cambiandoPin by rememberSaveable { mutableStateOf(false) }
+    var borrandoDatos by rememberSaveable { mutableStateOf(false) }
 
     if (leyendoAviso) {
         AvisoPrivacidadScreen(onVolver = { leyendoAviso = false }, modifier = modifier)
@@ -191,6 +197,15 @@ private fun ListaPacientesScreen(
     }
     if (cambiandoPin) {
         CambiarPinScreen(pinManager = pinManager, modifier = modifier, onVolver = { cambiandoPin = false })
+        return
+    }
+    if (borrandoDatos) {
+        BorrarDatosScreen(
+            pinManager = pinManager,
+            modifier = modifier,
+            onBorrar = onBorrarTodo,
+            onVolver = { borrandoDatos = false }
+        )
         return
     }
 
@@ -228,6 +243,10 @@ private fun ListaPacientesScreen(
             //al final de la lista, para usarlos cuando quiera
             TextButton(onClick = { cambiandoPin = true }) { Text("Cambiar PIN") }
             TextButton(onClick = { leyendoAviso = true }) { Text("Aviso de privacidad") }
+            TextButton(
+                onClick = { borrandoDatos = true },
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) { Text("Borrar todos los datos") }
         }
         BotonAgregar(texto = "Agregar paciente", habilitado = true, onClick = onAgregar)
     }

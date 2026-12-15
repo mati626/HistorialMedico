@@ -15,9 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,7 +29,6 @@ import com.example.historialmedico.security.ReglasPin
 import com.example.historialmedico.ui.historial.BarraVolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -51,14 +48,7 @@ fun CambiarPinScreen(
     var errorNuevo by remember { mutableStateOf<String?>(null) }
     var errorConfirmacion by remember { mutableStateOf<String?>(null) }
     var verificando by remember { mutableStateOf(false) }
-    //la espera es la misma del bloqueo, los intentos fallidos aqui tambien cuentan alla
-    var espera by remember { mutableLongStateOf(pinManager.esperaRestante()) }
-    LaunchedEffect(espera) {
-        if (espera > 0L) {
-            delay(1_000)
-            espera = pinManager.esperaRestante()
-        }
-    }
+    var espera by rememberEsperaPin(pinManager)
     val mensajeActual = if (espera > 0L) "Demasiados intentos. ${ReglasIntentos.texto(espera)}" else errorActual
 
     fun cambiar() {
