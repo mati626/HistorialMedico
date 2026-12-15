@@ -60,7 +60,7 @@ fun MedicamentoDetalle(
                 if (cantidad == null) {
                     Text("No se lleva la cuenta.", style = MaterialTheme.typography.bodyLarge)
                 } else {
-                    TextoPastillas(cantidad, medicamento.unidadesPorToma, horas.size)
+                    TextoPastillas(cantidad, medicamento.unidadesPorToma, horas.size, enDetalle = true)
                     val unidades = medicamento.unidadesPorToma
                     Text(
                         "$unidades ${if (unidades == 1) "pastilla" else "pastillas"} por toma",

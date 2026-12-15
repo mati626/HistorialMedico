@@ -206,11 +206,13 @@ private fun TarjetaMedicamento(medicamento: Medicamento, horas: List<Int>, onCli
 
 //pastillas que quedan, el aviso va en texto y no solo en rojo, para quien no distingue el color
 @Composable
-internal fun TextoPastillas(cantidad: Int, unidadesPorToma: Int, tomasPorDia: Int) {
+internal fun TextoPastillas(cantidad: Int, unidadesPorToma: Int, tomasPorDia: Int, enDetalle: Boolean = false) {
     val dias = ReglasPastillas.diasRestantes(cantidad, unidadesPorToma, tomasPorDia)
     val pocas = ReglasPastillas.quedanPocas(dias)
     Text(
-        ReglasPastillas.textoRestantes(cantidad, dias),
+        //el detalle lo muestra bajo el titulo Pastillas, ahi no se repite la palabra
+        if (enDetalle) "Quedan ${ReglasPastillas.textoCantidad(cantidad, dias)}"
+        else ReglasPastillas.textoRestantes(cantidad, dias),
         style = MaterialTheme.typography.bodyMedium,
         color = if (pocas) {
             MaterialTheme.colorScheme.error
