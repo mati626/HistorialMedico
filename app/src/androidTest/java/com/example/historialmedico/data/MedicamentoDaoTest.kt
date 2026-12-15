@@ -55,4 +55,44 @@ class MedicamentoDaoTest {
             assertEquals(1, db.medicamentoDao().getByPaciente(pacienteId).first().size)
         }
     }
+
+    //si al reanudar no se activan, el paciente deja de recibir el recordatorio sin darse cuenta
+    @Test
+    fun suspenderYReanudar_apagaYPrendeSusAlarmas(){
+        runBlocking {
+            val dao = db.medicamentoDao()
+            val medicamento= Medicamento(pacienteId=pacienteId, nombre = "Enalapril Maleato", dosis = "10 mg")
+            val id = dao.insertConAlarmas(medicamento, listOf(480,1200)).first().medicamentoId!!
+
+            dao.suspender(id, "2026-12-15")
+            assertEquals("2026-12-15", dao.getById(id)?.suspendidoDesde)
+            //getActivas es lo que se vuelve a programar al reiniciar el telefono
+            assertTrue(db.alarmaDao().getActivas().isEmpty())
+
+            val reanudadas = dao.reanudar(id)
+            assertEquals(null, dao.getById(id)?.suspendidoDesde)
+            assertEquals(listOf(480,1200), reanudadas.mapNotNull { it.hora }.sorted())
+            assertTrue(reanudadas.all { it.activo })
+            assertEquals(2, db.alarmaDao().getActivas().size)
+        }
+    }
+
+    //el formulario arma el medicamento sin la fecha de suspension, editarlo no lo tiene que reanudar
+    @Test
+    fun editarSuspendido_sigueSuspendidoYLaHoraNuevaNoSuena(){
+        runBlocking {
+            val dao = db.medicamentoDao()
+            val medicamento= Medicamento(pacienteId=pacienteId, nombre = "Enalapril Maleato", dosis = "10 mg")
+            val id = dao.insertConAlarmas(medicamento, listOf(480)).first().medicamentoId!!
+            dao.suspender(id, "2026-12-15")
+
+            val editado = Medicamento(id = id, pacienteId = pacienteId, nombre = "Enalapril Maleato", dosis = "20 mg")
+            val nuevas = dao.updateConAlarmas(editado, quitadas = emptyList(), nuevas = listOf(1200))
+
+            assertEquals("2026-12-15", dao.getById(id)?.suspendidoDesde)
+            assertEquals("20 mg", dao.getById(id)?.dosis)
+            assertTrue(nuevas.none { it.activo })
+            assertTrue(db.alarmaDao().getActivas().isEmpty())
+        }
+    }
 }
