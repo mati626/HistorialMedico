@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- con el telefono en modo oscuro la ventana parte oscura y no se ve un destello blanco al abrir -->
+    <style name="Theme.HistorialMedico" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+</resources>
