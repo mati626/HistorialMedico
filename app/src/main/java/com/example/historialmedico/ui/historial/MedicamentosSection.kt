@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.historialmedico.alarms.AlarmScheduler
+import com.example.historialmedico.alarms.RecordatorioReceiver
 import com.example.historialmedico.data.Alarma
 import com.example.historialmedico.data.AlarmaDao
 import com.example.historialmedico.data.Medicamento
@@ -115,6 +116,23 @@ fun MedicamentosSection(
                         scope.launch { dao.reponer(medicamento.id, pastillas) }
                     },
                     onEditar = onEditar,
+                    onSuspender = {
+                        //el recordatorio que ya llego tampoco tiene que quedar en la barra
+                        alarmasDelMedicamento.forEach {
+                            AlarmScheduler.cancelar(appContext, it.id)
+                            RecordatorioReceiver.quitarNotificacion(appContext, it.id)
+                        }
+                        scope.launch {
+                            withContext(NonCancellable) { dao.suspender(medicamento.id, Fechas.hoyIso()) }
+                        }
+                    },
+                    onReanudar = {
+                        scope.launch {
+                            withContext(NonCancellable) {
+                                dao.reanudar(medicamento.id).forEach { AlarmScheduler.programar(appContext, it) }
+                            }
+                        }
+                    },
                     onEliminar = {
                         alarmasDelMedicamento.forEach {
                             AlarmScheduler.cancelar(appContext, it.id)
@@ -156,7 +174,8 @@ private fun ListaMedicamentos(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if(alarmas.isNotEmpty()) AvisoRecordatorios()
+            //los de un suspendido no suenan, no hace falta pedir permisos por ellos
+            if (alarmas.any { it.activo }) AvisoRecordatorios()
             if (medicamentos != null && medicamentos.isEmpty()) {
                 Text(
                     "Todavía no hay medicamentos. Agregue el primero con el botón de abajo.",
@@ -164,12 +183,29 @@ private fun ListaMedicamentos(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            medicamentos?.forEach { medicamento ->
+            //los suspendidos van al final, asi arriba queda solo lo que se esta tomando
+            val (activos, suspendidos) = medicamentos.orEmpty().partition { it.suspendidoDesde == null }
+            activos.forEach { medicamento ->
                 TarjetaMedicamento(
                     medicamento = medicamento,
                     horas = horasDe(alarmas.filter { it.medicamentoId == medicamento.id }),
                     onClick = { onVerDetalle(medicamento.id) }
                 )
+            }
+            if (suspendidos.isNotEmpty()) {
+                Text(
+                    "Suspendidos",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                suspendidos.forEach { medicamento ->
+                    TarjetaMedicamento(
+                        medicamento = medicamento,
+                        horas = horasDe(alarmas.filter { it.medicamentoId == medicamento.id }),
+                        onClick = { onVerDetalle(medicamento.id) }
+                    )
+                }
             }
         }
         if (lleno) {
@@ -193,13 +229,23 @@ private fun ListaMedicamentos(
 private fun TarjetaMedicamento(medicamento: Medicamento, horas: List<Int>, onClick: () -> Unit) {
     TarjetaLista(onClick) {
         NombreYDosis(medicamento, MaterialTheme.typography.titleMedium)
-        Text(
-            textoHorarios(horas),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        medicamento.cantidad?.let { cantidad ->
-            TextoPastillas(cantidad, medicamento.unidadesPorToma, horas.size)
+        val suspendidoDesde = medicamento.suspendidoDesde
+        if (suspendidoDesde != null) {
+            //sin horas ni pastillas: mientras esta suspendido no suena ni se descuenta
+            Text(
+                textoSuspendido(suspendidoDesde),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Text(
+                textoHorarios(horas),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            medicamento.cantidad?.let { cantidad ->
+                TextoPastillas(cantidad, medicamento.unidadesPorToma, horas.size)
+            }
         }
     }
 }
@@ -229,6 +275,9 @@ internal fun TextoPastillas(cantidad: Int, unidadesPorToma: Int, tomasPorDia: In
         )
     }
 }
+
+//"2026-12-15" -> "Suspendido desde el 15/12/2026"
+internal fun textoSuspendido(desde: String): String = "Suspendido desde el ${Fechas.isoAVisible(desde)}"
 
 //horas de los recordatorios, ordenadas
 internal fun horasDe(alarmas: List<Alarma>): List<Int> = alarmas.mapNotNull { it.hora }.sorted()

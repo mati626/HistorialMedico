@@ -733,6 +733,8 @@ private fun calcularTomasDeHoy(
     return alarmas.mapNotNull { alarma ->
         //si la alarma llega antes que su medicamento, se salta hasta la siguiente actualizacion
         val medicamento = alarma.medicamentoId?.let { porId[it] } ?: return@mapNotNull null
+        //uno suspendido no se toma, no tiene tomas que marcar
+        if (medicamento.suspendidoDesde != null) return@mapNotNull null
         val hora = alarma.hora ?: return@mapNotNull null
         TomaDeHoy(alarma.id, medicamento, hora, tomada = (medicamento.id to hora) in tomadas)
     }.sortedWith(compareBy<TomaDeHoy>({ it.tomada }, { it.hora }))

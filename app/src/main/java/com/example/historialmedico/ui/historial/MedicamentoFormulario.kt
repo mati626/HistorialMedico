@@ -175,6 +175,10 @@ fun MedicamentoFormulario(
             else -> ReglasPastillas.validarCantidad(pastillas.toIntOrNull())
                 ?: ReglasPastillas.validarUnidadesPorToma(pastillasPorToma.toIntOrNull())
         }
+        //al editar no se compara consigo mismo
+        val repetido = existentes.firstOrNull {
+            it.id != inicial?.id && ReglasTexto.normalizar(it.nombre).equals(nombreAGuardar, ignoreCase = true)
+        }
         error = ReglasTexto.validar(nombre, CampoTexto.MEDICAMENTO)
             ?: ReglasTexto.validar(dosis, CampoTexto.DOSIS)
                     ?: errorPastillas
@@ -185,11 +189,11 @@ fun MedicamentoFormulario(
                 inicial == null && existentes.size >= MAX_MEDICAMENTOS_POR_PACIENTE ->
                     "Este paciente ya tiene el máximo de $MAX_MEDICAMENTOS_POR_PACIENTE medicamentos"
 
-                //al editar no se compara consigo mismo
-                existentes.any {
-                    it.id != inicial?.id &&
-                            ReglasTexto.normalizar(it.nombre).equals(nombreAGuardar, ignoreCase = true)
-                } -> "Ya existe un medicamento con ese nombre para este paciente"
+                //si es uno suspendido, lo que sirve es reanudarlo y no agregarlo de nuevo
+                repetido?.suspendidoDesde != null ->
+                    "${repetido.nombre} está suspendido. Puede reanudarlo desde su detalle"
+
+                repetido != null -> "Ya existe un medicamento con ese nombre para este paciente"
 
                 else -> null
             }

@@ -34,6 +34,30 @@ interface MedicamentoDao {
     @Query("UPDATE medicamentos SET cantidad = COALESCE(cantidad, 0) + :pastillas WHERE id = :id")
     suspend fun reponer(id: Long, pastillas: Int)
 
+    @Query("UPDATE medicamentos SET suspendidoDesde = :fecha WHERE id = :id")
+    suspend fun cambiarSuspendido(id: Long, fecha: String?)
+
+    @Query("UPDATE alarmas SET activo = :activo WHERE medicamentoId = :medicamentoId")
+    suspend fun cambiarAlarmasActivas(medicamentoId: Long, activo: Boolean)
+
+    @Query("SELECT * FROM alarmas WHERE medicamentoId = :medicamentoId")
+    suspend fun getAlarmas(medicamentoId: Long): List<Alarma>
+
+    //las alarmas inactivas no suenan ni se vuelven a programar al reiniciar el telefono
+    @Transaction
+    suspend fun suspender(id: Long, fecha: String) {
+        cambiarSuspendido(id, fecha)
+        cambiarAlarmasActivas(id, false)
+    }
+
+    //devuelve las alarmas ya activas para volver a programarlas
+    @Transaction
+    suspend fun reanudar(id: Long): List<Alarma> {
+        cambiarSuspendido(id, null)
+        cambiarAlarmasActivas(id, true)
+        return getAlarmas(id)
+    }
+
     @Insert
     suspend fun insertAlarma(alarma: Alarma): Long
 
@@ -57,10 +81,13 @@ interface MedicamentoDao {
         quitadas: List<Alarma>,
         nuevas: List<Int>
     ): List<Alarma> {
-        update(medicamento)
+        //el formulario no sabe si esta suspendido, se mantiene lo que dice la base
+        val suspendidoDesde = getById(medicamento.id)?.suspendidoDesde
+        update(medicamento.copy(suspendidoDesde = suspendidoDesde))
         deleteAlarmas(quitadas)
         return nuevas.map { hora ->
-            val alarma = Alarma(medicamentoId = medicamento.id, hora = hora)
+            //una hora agregada a un suspendido tampoco suena hasta reanudarlo
+            val alarma = Alarma(medicamentoId = medicamento.id, hora = hora, activo = suspendidoDesde == null)
             alarma.copy(id = insertAlarma(alarma))
         }
     }
