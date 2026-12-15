@@ -11,6 +11,7 @@
 /.idea/deviceManager.xml
 /.idea/androidTestResultsUserPreferences.xml
 /.idea/markdown.xml
+/.idea/jsonCatalog.xml
 .DS_Store
 /build
 /captures
@@ -19,4 +20,5 @@
 local.properties
 .kotlin
 /salida
+/capturas_informe
 
