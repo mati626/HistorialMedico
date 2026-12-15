@@ -18,13 +18,15 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         Alarma::class,
         PresionArterial::class,
         ControlToma::class],
-    version = 10, exportSchema = true,
+    version = 11, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 7, to = 8),
         //columnas de emergencia en pacientes
         AutoMigration(from = 8, to = 9),
         //pastillas descontadas en cada toma
-        AutoMigration(from = 9, to = 10)
+        AutoMigration(from = 9, to = 10),
+        //fecha en que se suspendio un medicamento
+        AutoMigration(from = 10, to = 11)
     ]
 )
 abstract class AppDataBase : RoomDatabase() {

@@ -26,5 +26,8 @@ data class Medicamento(
     val documentoUri: String? = null,
     //pastillas que quedan, null si no se lleva la cuenta
     val cantidad: Int? = null,
-    @ColumnInfo(defaultValue = "1") val unidadesPorToma: Int = 1
+    @ColumnInfo(defaultValue = "1") val unidadesPorToma: Int = 1,
+    //fecha "2026-12-15" desde que no se toma, null si se sigue tomando
+    //solo la cambian suspender y reanudar del dao, junto con sus alarmas
+    val suspendidoDesde: String? = null
 )
