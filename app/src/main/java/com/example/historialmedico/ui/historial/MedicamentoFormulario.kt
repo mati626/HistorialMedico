@@ -81,6 +81,15 @@ fun MedicamentoFormulario(
     var mostrarSelectorHora by remember { mutableStateOf(false) }
     //evita guardar dos veces si se toca Guardar dos veces seguidas
     var guardado by remember { mutableStateOf(false) }
+    //distinto de lo que tenia al abrir: se pregunta antes de salir sin guardar
+    AvisarCambios(
+        nombre != inicial?.nombre.orEmpty() ||
+                dosis != inicial?.dosis.orEmpty() ||
+                horas.toSet() != horasIniciales.toSet() ||
+                pastillas != pastillasAlAbrir ||
+                pastillasPorToma != (inicial?.unidadesPorToma ?: 1).toString() ||
+                documentoUri != inicial?.documentoUri
+    )
 
     //prellena con lo leido solo en los campos vacios, no pisa lo que el usuario escribio
     suspend fun prellenarDesde(uri: Uri, conCantidad: Boolean) {

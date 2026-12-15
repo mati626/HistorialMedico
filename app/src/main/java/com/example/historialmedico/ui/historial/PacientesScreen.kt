@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -280,19 +281,36 @@ private fun AgregarPacienteScreen(
     onGuardar: (Paciente) -> Unit,
     onVolver: () -> Unit
 ) {
-    BackHandler(onBack = onVolver)
+    var hayCambios by rememberSaveable { mutableStateOf(false) }
+    var preguntando by remember { mutableStateOf(false) }
+    fun volver() {
+        if (hayCambios) preguntando = true else onVolver()
+    }
+
+    BackHandler { volver() }
     Column(
         modifier = modifier
             .fillMaxSize()
             .imePadding()
             .padding(horizontal = 16.dp)
     ) {
-        BarraVolver(titulo = "Agregar paciente", onVolver = onVolver)
-        PacienteFormulario(
-            perfilId = perfilId,
-            inicial = null,
-            pacientes = pacientes,
-            onGuardar = onGuardar
+        BarraVolver(titulo = "Agregar paciente", onVolver = { volver() })
+        CompositionLocalProvider(LocalAvisarCambios provides { hayCambios = it }) {
+            PacienteFormulario(
+                perfilId = perfilId,
+                inicial = null,
+                pacientes = pacientes,
+                onGuardar = onGuardar
+            )
+        }
+    }
+    if (preguntando) {
+        ConfirmarSalir(
+            onSalir = {
+                preguntando = false
+                onVolver()
+            },
+            onSeguir = { preguntando = false }
         )
     }
 }

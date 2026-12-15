@@ -69,6 +69,15 @@ fun ExamenFormulario(
     var menuConsultaAbierto by remember { mutableStateOf(false) }
     //evita guardar dos veces si se toca Guardar dos veces seguidas
     var guardado by remember { mutableStateOf(false) }
+    //distinto de lo que tenia al abrir: se pregunta antes de salir sin guardar
+    AvisarCambios(
+        tipo != inicial?.tipo.orEmpty() ||
+                realizado != (inicial?.estado == EstadoExamen.REALIZADO) ||
+                fecha != inicial?.fecha ||
+                resultado != inicial?.resultado.orEmpty() ||
+                consultaId != inicial?.horaMedicaId ||
+                documentoUri != inicial?.documentoUri
+    )
     val consulta = horasMedicas.firstOrNull { it.id == consultaId }
 
     val scannerLauncher = rememberLauncherForActivityResult(

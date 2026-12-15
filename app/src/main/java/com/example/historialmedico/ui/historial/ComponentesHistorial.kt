@@ -32,6 +32,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -114,6 +116,30 @@ internal fun ConfirmarEliminar(
         },
         dismissButton = {
             TextButton(onClick = onCancelar) { Text("Cancelar") }
+        }
+    )
+}
+
+//el formulario abierto avisa aqui si tiene algo sin guardar, la pantalla que lo muestra pregunta antes de cerrarlo
+internal val LocalAvisarCambios = compositionLocalOf<(Boolean) -> Unit> { {} }
+
+@Composable
+internal fun AvisarCambios(hayCambios: Boolean) {
+    val avisar = LocalAvisarCambios.current
+    LaunchedEffect(hayCambios) { avisar(hayCambios) }
+}
+
+@Composable
+internal fun ConfirmarSalir(onSalir: () -> Unit, onSeguir: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onSeguir,
+        title = { Text("¿Salir sin guardar?") },
+        text = { Text("Los cambios que hizo en este formulario no se han guardado. Si sale ahora, se perderán.") },
+        confirmButton = {
+            TextButton(onClick = onSalir) { Text("Salir sin guardar") }
+        },
+        dismissButton = {
+            TextButton(onClick = onSeguir) { Text("Seguir editando") }
         }
     )
 }

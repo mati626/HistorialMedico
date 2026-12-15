@@ -60,20 +60,24 @@ fun HoraMedicaFormulario(
     var especialidad by rememberSaveable { mutableStateOf(inicial?.especialidad.orEmpty()) }
     var lugar by rememberSaveable { mutableStateOf(inicial?.lugar.orEmpty()) }
     var fechaHora by rememberSaveable { mutableStateOf(inicial?.fechaHora) }
-    var anticipacion by rememberSaveable {
-        mutableStateOf(
-            if (inicial != null && recordatorioInicial != null) {
-                anticipacionDe(inicial.fechaHora, recordatorioInicial)
-            } else {
-                null
-            }
-        )
+    val anticipacionInicial = if (inicial != null && recordatorioInicial != null) {
+        anticipacionDe(inicial.fechaHora, recordatorioInicial)
+    } else {
+        null
     }
+    var anticipacion by rememberSaveable { mutableStateOf(anticipacionInicial) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var mostrarSelectorFechaHora by remember { mutableStateOf(false) }
     var menuRecordatorioAbierto by remember { mutableStateOf(false) }
     //evita guardar dos veces si se toca Guardar dos veces seguidas
     var guardado by remember { mutableStateOf(false) }
+    //distinto de lo que tenia al abrir: se pregunta antes de salir sin guardar
+    AvisarCambios(
+        especialidad != inicial?.especialidad.orEmpty() ||
+                lugar != inicial?.lugar.orEmpty() ||
+                fechaHora != inicial?.fechaHora ||
+                anticipacion != anticipacionInicial
+    )
 
     fun guardar() {
         if (guardado) return
