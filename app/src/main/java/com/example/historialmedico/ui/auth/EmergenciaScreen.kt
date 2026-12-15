@@ -190,11 +190,13 @@ private fun TarjetaPacienteEmergencia(datos: PacienteEmergencia, hoy: String, on
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Etiqueta("Medicamentos")
-                if (datos.medicamentos.isEmpty()) {
+                //a quien atiende le sirven solo los que esta tomando, no los suspendidos
+                val enUso = datos.medicamentos.filter { it.suspendidoDesde == null }
+                if (enUso.isEmpty()) {
                     Text("No registrados", style = MaterialTheme.typography.bodyLarge)
                 }
                 //@Relation no asegura el orden, se ordenan aqui por nombre
-                OrdenAlfabetico.ordenar(datos.medicamentos) { it.nombre }.forEach {
+                OrdenAlfabetico.ordenar(enUso) { it.nombre }.forEach {
                     NombreYDosis(it, MaterialTheme.typography.bodyLarge)
                 }
             }

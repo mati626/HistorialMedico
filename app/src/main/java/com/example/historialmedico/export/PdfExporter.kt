@@ -129,7 +129,9 @@ object PdfExporter {
             escribir("Sin medicamentos registrados", paintTexto)
         } else {
             medicamentos.forEach { medicamento ->
-                escribir("- ${medicamento.nombre} - ${medicamento.dosis}", paintTexto)
+                //el suspendido sigue en el historial, con la fecha desde que no se toma
+                val suspendido = medicamento.suspendidoDesde?.let { " (suspendido desde el ${Fechas.isoAVisible(it)})" }
+                escribir("- ${medicamento.nombre} - ${medicamento.dosis}${suspendido.orEmpty()}", paintTexto)
                 dibujarImagenSiExiste(medicamento.documentoUri)
             }
         }

@@ -36,11 +36,15 @@ fun MedicamentoDetalle(
     horas: List<Int>,
     onReponer: (pastillas: Int) -> Unit,
     onEditar: () -> Unit,
+    onSuspender: () -> Unit,
+    onReanudar: () -> Unit,
     onEliminar: () -> Unit
 ) {
     val context = LocalContext.current
     var reponiendo by rememberSaveable { mutableStateOf(false) }
+    var confirmarSuspender by rememberSaveable { mutableStateOf(false) }
     var confirmarEliminar by rememberSaveable { mutableStateOf(false) }
+    val suspendidoDesde = medicamento.suspendidoDesde
 
     Column(
         modifier = Modifier
@@ -50,6 +54,16 @@ fun MedicamentoDetalle(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         NombreYDosis(medicamento, MaterialTheme.typography.headlineSmall)
+        if (suspendidoDesde != null) {
+            BloqueDetalle("Estado") {
+                Text(textoSuspendido(suspendidoDesde), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "Sus recordatorios no suenan y no aparece en Hoy ni en la información de emergencia.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         BloqueDetalle("Recordatorios") {
             Text(textoHorarios(horas), style = MaterialTheme.typography.bodyLarge)
         }
@@ -95,8 +109,38 @@ fun MedicamentoDetalle(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        //suspender en vez de eliminar: deja de sonar pero sigue en el historial y en el PDF
+        OutlinedButton(
+            onClick = { if (suspendidoDesde != null) onReanudar() else confirmarSuspender = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Text(if (suspendidoDesde != null) "Reanudar medicamento" else "Suspender medicamento")
+        }
         BotonEditar("Editar medicamento", onEditar)
         BotonEliminar("Eliminar medicamento") { confirmarEliminar = true }
+    }
+    if (confirmarSuspender) {
+        AlertDialog(
+            onDismissRequest = { confirmarSuspender = false },
+            title = { Text("¿Suspender ${medicamento.nombre}?") },
+            text = {
+                Text(
+                    "Sus recordatorios dejan de sonar y no aparece en Hoy ni en la información de emergencia. " +
+                            "Se mantiene en el historial y puede reanudarlo cuando quiera."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmarSuspender = false
+                    onSuspender()
+                }) { Text("Suspender") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarSuspender = false }) { Text("Cancelar") }
+            }
+        )
     }
     if (reponiendo) {
         ReponerDialog(
