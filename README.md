@@ -63,7 +63,7 @@ Este proyecto sigue el modelo GitFlow:
 - **feature/reconocimiento-texto** - lectura de recetas, cajas y presión arterial con reconocimiento de texto
 - **fix/recordatorios-samsung** - alarmas exactas con la exención de batería, aviso de ajustes y reprogramacion sin perder recordatorios pendientes
 - **fix/seguridad** - limite de intentos y hash con sal del PIN, nuevo bloqueo al volver a la app, sin respaldo de datos y menos datos de salud visibles fuera de la app
--  **fix/pdf** - texto largo partido entre páginas, imágenes reducidas para no agotar la memoria, aviso de documento no disponible y fecha de generación
+- **fix/pdf** - texto largo partido entre páginas, imágenes reducidas para no agotar la memoria, aviso de documento no disponible y fecha de generación
 - **feature/diseno-simple** - diseño simplificado con barra inferior Hoy, Historial y Compartir, listas con detalle, formularios en pantalla aparte y tema propio
 - **feature/pruebas-avance** - pruebas de integración y de extremo a extremo del control de tomas, de los exámenes y del PIN incorrecto
 - **feature/ficha-paciente** - ficha del paciente, lista de pacientes rediseñada y datos de la ficha en el PDF
