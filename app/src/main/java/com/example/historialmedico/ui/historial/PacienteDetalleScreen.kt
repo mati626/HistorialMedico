@@ -4,8 +4,11 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import com.example.historialmedico.ui.components.AvisoRecordatorios
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -18,9 +21,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -35,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +56,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,8 +81,11 @@ import com.example.historialmedico.data.Paciente
 import com.example.historialmedico.data.PresionArterial
 import com.example.historialmedico.data.PresionArterialDao
 import com.example.historialmedico.data.ReglasPaciente
+import com.example.historialmedico.data.ReglasPastillas
 import com.example.historialmedico.export.PdfExporter
 import com.example.historialmedico.security.SalidaInterna
+import com.example.historialmedico.ui.theme.Tono
+import com.example.historialmedico.ui.theme.coloresExtra
 import com.example.historialmedico.util.Fechas
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -176,7 +186,11 @@ fun PacienteDetalleScreen(
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                modifier = Modifier.clip(
+                    MaterialTheme.shapes.large.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
+                )
+            ) {
                 NavigationBarItem(
                     selected = pestana == Pestana.HOY,
                     onClick = { pestana = Pestana.HOY },
@@ -373,21 +387,21 @@ private fun EncabezadoPaciente(paciente: Paciente, onCambiar: () -> Unit) {
             .padding(top = 16.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AvatarInicial(paciente.nombre)
+        AvatarInicial(paciente.nombre, tonoPaciente(paciente.id))
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                paciente.nombre,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
+            Text(paciente.nombre, style = MaterialTheme.typography.headlineSmall)
             Text(
                 paciente.relacion,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        TextButton(onClick = onCambiar) { Text("Cambiar") }
+        //con borde, asi se ve como boton y no como texto suelto
+        OutlinedButton(
+            onClick = onCambiar,
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        ) { Text("Cambiar") }
     }
 }
 
@@ -446,12 +460,7 @@ private fun TarjetasHistorial(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                painterResource(s.icono),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(32.dp)
-                            )
+                            IconoConFondo(painterResource(s.icono), tonoSeccion(s))
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     s.titulo,
@@ -569,25 +578,10 @@ private fun PestanaHoy(
             .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        //titulo y fecha en su propia columna, asi quedan juntos y no separados por los 12 de las tarjetas
-        Column {
-            Text("Hoy", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            //hoy se renueva al volver a la app, asi la fecha cambia sola despues de medianoche
-            Text(
-                Fechas.diaVisible(hoy),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        //espera a Room, asi no dice "No hay tomas" por un instante
+        if (tomasDeHoy != null) ResumenHoy(hoy, tomasDeHoy)
         //el mismo aviso de pacientes, aqui se ve todos los dias
         if (hayRecordatorios) AvisoRecordatorios()
-        if (tomasDeHoy != null && tomasDeHoy.isEmpty()) {
-            Text(
-                "No hay tomas para hoy. Los medicamentos con recordatorio aparecen aquí.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         tomasDeHoy?.forEach { toma ->
             if (toma.tomada) {
                 TomaHecha(toma, onDesmarcar = { marcar(toma, false) })
@@ -600,6 +594,8 @@ private fun PestanaHoy(
                 etiqueta = "Próxima hora médica",
                 nombre = it.especialidad,
                 fecha = Fechas.fechaHoraVisible(it.fechaHora),
+                icono = R.drawable.ic_hora_medica,
+                tono = MaterialTheme.coloresExtra.lavanda,
                 lugar = it.lugar
             )
         }
@@ -608,10 +604,68 @@ private fun PestanaHoy(
             TarjetaProximo(
                 etiqueta = "Próximo examen",
                 nombre = examen.tipo,
-                fecha = Fechas.isoAVisible(examen.fecha)
+                fecha = Fechas.isoAVisible(examen.fecha),
+                icono = R.drawable.ic_examen,
+                tono = MaterialTheme.coloresExtra.ambar
             )
         }
     }
+}
+
+//fecha, cuantas tomas quedan y una marca por toma, llenas las ya tomadas
+@Composable
+private fun ResumenHoy(hoy: String, tomas: List<TomaDeHoy>) {
+    val extra = MaterialTheme.coloresExtra
+    val tomadas = tomas.count { it.tomada }
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = extra.resumen.fondo,
+            contentColor = extra.resumen.contenido
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            //hoy se renueva al volver a la app, asi la fecha cambia sola despues de medianoche
+            Text(
+                Fechas.diaVisible(hoy),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                color = extra.fechaResumen
+            )
+            Text(textoResumen(tomas.size, tomas.size - tomadas), style = MaterialTheme.typography.headlineSmall)
+            if (tomas.isEmpty()) {
+                Text("Los medicamentos con recordatorio aparecen aquí.", style = MaterialTheme.typography.bodyLarge)
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    repeat(tomas.size) { i ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(8.dp)
+                                .background(if (i < tomadas) extra.barraLlena else extra.barraVacia, CircleShape)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun textoResumen(total: Int, quedan: Int): String = when {
+    total == 0 -> "No hay tomas para hoy"
+    quedan == 0 -> "Ya marcó todas las tomas de hoy"
+    quedan == 1 -> "Le queda 1 toma hoy"
+    else -> "Le quedan $quedan tomas hoy"
 }
 
 @Composable
@@ -624,14 +678,21 @@ private fun TomaPendiente(toma: TomaDeHoy, onTomar: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                "A las ${Fechas.minutosAHora(toma.hora)}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            NombreYDosis(toma.medicamento, MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconoConFondo(painterResource(R.drawable.ic_medicamento), MaterialTheme.coloresExtra.verde)
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    NombreYDosis(toma.medicamento, MaterialTheme.typography.titleLarge)
+                    Text(
+                        "A las ${Fechas.minutosAHora(toma.hora)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            toma.pocasPastillas?.let { EtiquetaAviso(textoReponer(it)) }
             Button(
                 onClick = onTomar,
                 modifier = Modifier
@@ -646,14 +707,18 @@ private fun TomaPendiente(toma: TomaDeHoy, onTomar: () -> Unit) {
     }
 }
 
+//aviso corto para Hoy, el detalle del medicamento dice para cuantos dias alcanzan
+private fun textoReponer(cantidad: Int): String = when (cantidad) {
+    0 -> "Se acabaron las pastillas"
+    1 -> "Queda 1 pastilla, reponga pronto"
+    else -> "Quedan $cantidad pastillas, reponga pronto"
+}
+
 @Composable
 private fun TomaHecha(toma: TomaDeHoy, onDesmarcar: () -> Unit) {
     Card(
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        )
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
@@ -661,26 +726,20 @@ private fun TomaHecha(toma: TomaDeHoy, onDesmarcar: () -> Unit) {
                 .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            //cuadro lleno con el visto, asi la toma hecha se distingue de las pendientes
+            IconoConFondo(
+                rememberVectorPainter(Icons.Filled.Check),
+                Tono(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+            )
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "A las ${Fechas.minutosAHora(toma.hora)}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
                 NombreYDosis(toma.medicamento, MaterialTheme.typography.titleMedium)
-                //"Tomada" va en texto y no solo en el color de la tarjeta
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        "Tomada",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                //"tomada" va en texto y no solo en el icono
+                Text(
+                    "A las ${Fechas.minutosAHora(toma.hora)}, ya tomada",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             //por si se marco sin querer
             TextButton(onClick = onDesmarcar) { Text("Desmarcar") }
@@ -688,39 +747,57 @@ private fun TomaHecha(toma: TomaDeHoy, onDesmarcar: () -> Unit) {
     }
 }
 
-//proxima hora medica o examen, la misma tarjeta para los dos
+//proxima hora medica o examen, la misma tarjeta para los dos con el color de su seccion
 @Composable
-private fun TarjetaProximo(etiqueta: String, nombre: String, fecha: String, lugar: String? = null) {
+private fun TarjetaProximo(
+    etiqueta: String,
+    nombre: String,
+    fecha: String,
+    @DrawableRes icono: Int,
+    tono: Tono,
+    lugar: String? = null
+) {
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                etiqueta,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(fecha, style = MaterialTheme.typography.bodyLarge)
-            lugar?.let {
+            IconoConFondo(painterResource(icono), tono)
+            Spacer(Modifier.width(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    etiqueta,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = tono.contenido
                 )
+                Text(nombre, style = MaterialTheme.typography.titleMedium)
+                Text(fecha, style = MaterialTheme.typography.bodyLarge)
+                lugar?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
 }
 
-//una toma es un recordatorio de un medicamento para hoy
-private data class TomaDeHoy(val alarmaId: Long, val medicamento: Medicamento, val hora: Int, val tomada: Boolean)
+//una toma es un recordatorio de un medicamento para hoy, pocasPastillas es null si no hay que avisar
+private data class TomaDeHoy(
+    val alarmaId: Long,
+    val medicamento: Medicamento,
+    val hora: Int,
+    val tomada: Boolean,
+    val pocasPastillas: Int?
+)
 
 //junta cada recordatorio con su medicamento y lo marcado hoy, primero las pendientes y por hora
 private fun calcularTomasDeHoy(
@@ -730,14 +807,35 @@ private fun calcularTomasDeHoy(
 ): List<TomaDeHoy> {
     val porId = medicamentos.associateBy { it.id }
     val tomadas = controles.filter { it.tomado }.map { it.medicamentoId to it.hora }.toSet()
+    //igual que en la lista de medicamentos: cada recordatorio con hora es una toma al dia
+    val tomasPorDia = alarmas.filter { it.hora != null }.groupingBy { it.medicamentoId }.eachCount()
     return alarmas.mapNotNull { alarma ->
         //si la alarma llega antes que su medicamento, se salta hasta la siguiente actualizacion
         val medicamento = alarma.medicamentoId?.let { porId[it] } ?: return@mapNotNull null
         //uno suspendido no se toma, no tiene tomas que marcar
         if (medicamento.suspendidoDesde != null) return@mapNotNull null
         val hora = alarma.hora ?: return@mapNotNull null
-        TomaDeHoy(alarma.id, medicamento, hora, tomada = (medicamento.id to hora) in tomadas)
+        val cantidad = medicamento.cantidad
+        val dias = cantidad?.let {
+            ReglasPastillas.diasRestantes(it, medicamento.unidadesPorToma, tomasPorDia[medicamento.id] ?: 0)
+        }
+        TomaDeHoy(
+            alarma.id,
+            medicamento,
+            hora,
+            tomada = (medicamento.id to hora) in tomadas,
+            pocasPastillas = if (ReglasPastillas.quedanPocas(dias)) cantidad else null
+        )
     }.sortedWith(compareBy<TomaDeHoy>({ it.tomada }, { it.hora }))
+}
+
+//cada seccion con su color, el mismo en el historial y en Hoy
+@Composable
+private fun tonoSeccion(seccion: Seccion): Tono = when (seccion) {
+    Seccion.MEDICAMENTOS -> MaterialTheme.coloresExtra.verde
+    Seccion.HORAS_MEDICAS -> MaterialTheme.coloresExtra.lavanda
+    Seccion.EXAMENES -> MaterialTheme.coloresExtra.ambar
+    Seccion.PRESION -> MaterialTheme.coloresExtra.azul
 }
 
 @Composable

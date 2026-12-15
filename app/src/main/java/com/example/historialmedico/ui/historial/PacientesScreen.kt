@@ -2,26 +2,31 @@ package com.example.historialmedico.ui.historial
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +39,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.historialmedico.alarms.AlarmScheduler
@@ -55,6 +65,8 @@ import com.example.historialmedico.ui.auth.CambiarPinScreen
 import com.example.historialmedico.ui.components.AvisoPrivacidadScreen
 import com.example.historialmedico.ui.components.AvisoRecordatorios
 import com.example.historialmedico.ui.perfil.CrearPerfilScreen
+import com.example.historialmedico.ui.theme.Tono
+import com.example.historialmedico.ui.theme.coloresExtra
 import com.example.historialmedico.util.Documentos
 import com.example.historialmedico.util.Fechas
 import kotlinx.coroutines.NonCancellable
@@ -161,6 +173,7 @@ fun PacientesScreen(
                 )
 
                 else -> ListaPacientesScreen(
+                    nombre = perfilActual.nombre,
                     pacientes = pacientes,
                     alarmaDao = alarmaDao,
                     pinManager = pinManager,
@@ -176,6 +189,7 @@ fun PacientesScreen(
 
 @Composable
 private fun ListaPacientesScreen(
+    nombre: String,
     pacientes: List<Paciente>,
     alarmaDao: AlarmaDao,
     pinManager: PinManager,
@@ -214,12 +228,14 @@ private fun ListaPacientesScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        Text(
-            "Pacientes",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
-        )
+        Column(modifier = Modifier.padding(top = 24.dp, bottom = 12.dp)) {
+            Text(
+                saludo(nombre),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text("Pacientes", style = MaterialTheme.typography.headlineMedium)
+        }
         if (hayRecordatorios) {
             AvisoRecordatorios(modifier = Modifier.padding(bottom = 12.dp))
         }
@@ -241,63 +257,103 @@ private fun ListaPacientesScreen(
                 TarjetaPaciente(paciente, hoy, onClick = { onPacienteClick(paciente) })
             }
             //al final de la lista, para usarlos cuando quiera
-            TextButton(onClick = { cambiandoPin = true }) { Text("Cambiar PIN") }
-            TextButton(onClick = { leyendoAviso = true }) { Text("Aviso de privacidad") }
-            TextButton(
-                onClick = { borrandoDatos = true },
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) { Text("Borrar todos los datos") }
+            Text(
+                "Su cuenta",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+            )
+            Card(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column(modifier = Modifier.padding(6.dp)) {
+                    FilaOpcion(Icons.Filled.Lock, "Cambiar PIN", MaterialTheme.coloresExtra.verde) {
+                        cambiandoPin = true
+                    }
+                    FilaOpcion(Icons.Filled.Info, "Aviso de privacidad", MaterialTheme.coloresExtra.lavanda) {
+                        leyendoAviso = true
+                    }
+                    FilaOpcion(
+                        Icons.Filled.Delete,
+                        "Borrar todos los datos",
+                        Tono(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error),
+                        colorTexto = MaterialTheme.colorScheme.error
+                    ) { borrandoDatos = true }
+                }
+            }
         }
         BotonAgregar(texto = "Agregar paciente", habilitado = true, onClick = onAgregar)
     }
 }
 
+//"María José Pérez" queda "Hola, María"
+private fun saludo(nombre: String): String {
+    val primero = nombre.trim().substringBefore(' ')
+    return if (primero.isEmpty()) "Hola" else "Hola, $primero"
+}
+
+//una opcion de Su cuenta, toda la fila se puede tocar
+@Composable
+private fun FilaOpcion(
+    icono: ImageVector,
+    texto: String,
+    tono: Tono,
+    colorTexto: Color = MaterialTheme.colorScheme.onSurface,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconoConFondo(rememberVectorPainter(icono), tono, tamano = 36.dp)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(texto, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = colorTexto)
+    }
+}
+
 @Composable
 private fun TarjetaPaciente(paciente: Paciente, hoy: String, onClick: () -> Unit) {
-    TarjetaLista(onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AvatarInicial(paciente.nombre)
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AvatarInicial(paciente.nombre, tonoPaciente(paciente.id))
             Spacer(modifier = Modifier.width(14.dp))
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                Text(paciente.nombre, style = MaterialTheme.typography.titleMedium)
+                //"Madre, 92 años", sin fecha de nacimiento queda solo la relacion
+                val edad = paciente.fechaNacimiento?.let { ReglasPaciente.textoEdad(it, hoy) }
                 Text(
-                    paciente.nombre,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    paciente.relacion,
+                    listOfNotNull(paciente.relacion, edad).joinToString(", "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                paciente.fechaNacimiento?.let {
-                    Text(
-                        ReglasPaciente.textoEdad(it, hoy),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
                 //los pacientes antiguos y el Yo del perfil parten sin ficha
-                if (!ReglasPaciente.fichaCompleta(paciente)) {
-                    //el icono hace notar el aviso de un vistazo, el texto dice que falta
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Warning,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            "Faltan datos de la ficha",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
+                if (!ReglasPaciente.fichaCompleta(paciente)) EtiquetaAviso("Faltan datos de la ficha")
             }
+            //la flecha muestra que al tocar se abre el paciente
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
