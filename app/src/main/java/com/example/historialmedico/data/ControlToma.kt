@@ -22,5 +22,8 @@ data class ControlToma(
     val medicamentoId: Long,
     val fecha: String,
     val hora: Int,
-    val tomado: Boolean
+    val tomado: Boolean,
+    //pastillas que desconto al marcarla, para devolver solo esas al desmarcar
+    //null en las tomas marcadas antes de la version 10, que no lo guardaban
+    val descontadas: Int? = null
 )

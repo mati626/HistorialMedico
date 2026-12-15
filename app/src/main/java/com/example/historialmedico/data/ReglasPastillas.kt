@@ -13,6 +13,13 @@ object ReglasPastillas {
 
     fun quedanPocas(dias: Int?): Boolean = dias != null && dias <= DIAS_AVISO
 
+    //sin conteo no se descuenta nada, y nunca mas de las que quedan
+    fun aDescontar(cantidad: Int?, unidadesPorToma: Int): Int =
+        if (cantidad == null) 0 else minOf(cantidad, unidadesPorToma)
+
+    //una toma marcada antes de guardar lo descontado devuelve una toma completa, como antes
+    fun aDevolver(descontadas: Int?, unidadesPorToma: Int): Int = descontadas ?: unidadesPorToma
+
     //actual=pastillas que ya tiene, para no pasarse del maximo al reponer
     fun validarCantidad(cantidad: Int?, actual: Int = 0): String? = when {
         cantidad == null -> "Ingrese la cantidad de pastillas"
