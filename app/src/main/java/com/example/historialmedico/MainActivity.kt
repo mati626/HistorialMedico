@@ -34,6 +34,7 @@ import com.example.historialmedico.security.BiometricAuthManager
 import com.example.historialmedico.security.PinManager
 import com.example.historialmedico.security.ReglasBloqueo
 import com.example.historialmedico.security.SalidaInterna
+import com.example.historialmedico.ui.auth.BorrandoDatosScreen
 import com.example.historialmedico.ui.auth.CreatePinScreen
 import com.example.historialmedico.ui.auth.EmergenciaScreen
 import com.example.historialmedico.ui.auth.LockScreen
@@ -126,110 +127,120 @@ class MainActivity : FragmentActivity() {
                     SalidaInterna.limpiar()
                 }
 
+                //mientras borra, atras no cierra la app a la mitad
+                BackHandler(enabled = sesion.borrando) {}
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    when (screen) {
-                        //sin innerPadding: la barra inferior del paciente pone su propio relleno y debe llegar hasta el borde
-                        AuthScreen.AUTHENTICATED -> PacientesScreen(
-                            perfilDao = database.perfilDao(),
-                            pacienteDao = database.pacienteDao(),
-                            medicamentoDao = database.medicamentoDao(),
-                            horaMedicaDao = database.horaMedicaDao(),
-                            examenDao = database.examenDao(),
-                            alarmaDao = database.alarmaDao(),
-                            presionArterialDao = database.presionArterialDao(),
-                            controlTomaDao = database.controlTomaDao(),
-                            pinManager = pinManager,
-                        )
+                    if (sesion.borrando) {
+                        BorrandoDatosScreen(modifier = Modifier.padding(innerPadding))
+                    } else {
+                        when (screen) {
+                            //sin innerPadding: la barra inferior del paciente pone su propio relleno y debe llegar hasta el borde
+                            AuthScreen.AUTHENTICATED -> PacientesScreen(
+                                perfilDao = database.perfilDao(),
+                                pacienteDao = database.pacienteDao(),
+                                medicamentoDao = database.medicamentoDao(),
+                                horaMedicaDao = database.horaMedicaDao(),
+                                examenDao = database.examenDao(),
+                                alarmaDao = database.alarmaDao(),
+                                presionArterialDao = database.presionArterialDao(),
+                                controlTomaDao = database.controlTomaDao(),
+                                pinManager = pinManager,
+                                onBorrarTodo = { sesion.borrarTodo(applicationContext, database, pinManager) },
+                            )
 
-                        AuthScreen.LOCKED -> LockScreen(
-                            modifier = Modifier.padding(innerPadding),
-                            errorMessage = errorMessage,
-                            showBiometricOption = biometricAuthManager.canAuthenticate(),
-                            onUnlockClick = {
-                                biometricAuthManager.authenticate(
-                                    title = "Historial Médico",
-                                    subtitle = "Use su huella para entrar",
-                                    negativeButtonText = "Cancelar",
-                                    onSuccess = {
-                                        screen = AuthScreen.AUTHENTICATED
-                                        errorMessage = null
-                                        pinManager.reiniciarIntentos()
-                                        esperaPin = 0L
-                                    },
-                                    onError = { codigo, errString ->
-                                        errorMessage = when (codigo) {
-                                            //cancelar o tocar fuera de la ventana no es un error
-                                            BiometricPrompt.ERROR_NEGATIVE_BUTTON,
-                                            BiometricPrompt.ERROR_USER_CANCELED -> null
-                                            //el sistema corto la huella, ejemplo: error 5 del Samsung
-                                            BiometricPrompt.ERROR_CANCELED -> "No se pudo usar la huella. Intente de nuevo o use su PIN"
-                                            else -> errString.toString()
+                            AuthScreen.LOCKED -> LockScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                errorMessage = errorMessage,
+                                showBiometricOption = biometricAuthManager.canAuthenticate(),
+                                onUnlockClick = {
+                                    biometricAuthManager.authenticate(
+                                        title = "Historial Médico",
+                                        subtitle = "Use su huella para entrar",
+                                        negativeButtonText = "Cancelar",
+                                        onSuccess = {
+                                            screen = AuthScreen.AUTHENTICATED
+                                            errorMessage = null
+                                            pinManager.reiniciarIntentos()
+                                            esperaPin = 0L
+                                        },
+                                        onError = { codigo, errString ->
+                                            errorMessage = when (codigo) {
+                                                //cancelar o tocar fuera de la ventana no es un error
+                                                BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+                                                BiometricPrompt.ERROR_USER_CANCELED -> null
+                                                //el sistema corto la huella, ejemplo: error 5 del Samsung
+                                                BiometricPrompt.ERROR_CANCELED -> "No se pudo usar la huella. Intente de nuevo o use su PIN"
+                                                else -> errString.toString()
+                                            }
+                                        },
+                                        onFailed = {
+                                            errorMessage =
+                                                "No se reconoció la huella. Intente de nuevo"
                                         }
-                                    },
-                                    onFailed = {
-                                        errorMessage =
-                                            "No se reconoció la huella. Intente de nuevo"
-                                    }
-                                )
-                            },
-                            onUsePinClick = {
-                                screen = AuthScreen.ENTER_PIN
-                                errorMessage = null
-                            },
-                            mostrarEmergencia = hayEmergencia,
-                            onEmergenciaClick = {
-                                screen = AuthScreen.EMERGENCIA
-                                errorMessage = null
-                            }
-                        )
+                                    )
+                                },
+                                onUsePinClick = {
+                                    screen = AuthScreen.ENTER_PIN
+                                    errorMessage = null
+                                    //los fallos al cambiar el PIN o al borrar los datos tambien cuentan
+                                    esperaPin = pinManager.esperaRestante()
+                                },
+                                mostrarEmergencia = hayEmergencia,
+                                onEmergenciaClick = {
+                                    screen = AuthScreen.EMERGENCIA
+                                    errorMessage = null
+                                }
+                            )
 
-                        //sin PIN a proposito: solo muestra los pacientes que el dueño activo en su ficha
-                        AuthScreen.EMERGENCIA -> EmergenciaScreen(
-                            pacienteDao = database.pacienteDao(),
-                            onVolver = { screen = AuthScreen.LOCKED },
-                            modifier = Modifier.padding(innerPadding)
-                        )
+                            //sin PIN a proposito: solo muestra los pacientes que el dueño activo en su ficha
+                            AuthScreen.EMERGENCIA -> EmergenciaScreen(
+                                pacienteDao = database.pacienteDao(),
+                                onVolver = { screen = AuthScreen.LOCKED },
+                                modifier = Modifier.padding(innerPadding)
+                            )
 
-                        AuthScreen.CREATE_PIN -> CreatePinScreen(
-                            modifier = Modifier.padding(innerPadding),
-                            onPinCreated = { pin ->
-                                lifecycleScope.launch {
-                                    withContext(Dispatchers.Default) {
-                                        pinManager.setPin(pin)
+                            AuthScreen.CREATE_PIN -> CreatePinScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                onPinCreated = { pin ->
+                                    lifecycleScope.launch {
+                                        withContext(Dispatchers.Default) {
+                                            pinManager.setPin(pin)
+                                        }
+                                        screen = AuthScreen.LOCKED
                                     }
+                                }
+                            )
+
+                            AuthScreen.ENTER_PIN -> PinEntryScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                errorMessage = errorMessage,
+                                esperaMs = esperaPin,
+                                verificando = verificando,
+                                onPinEntered = { pin ->
+                                    verificando = true
+                                    lifecycleScope.launch {
+                                        //el hash tarda a proposito: fuera del hilo principal para no congelar la pantalla
+                                        val correcto = withContext(Dispatchers.Default) {
+                                            pinManager.intentarPin(pin)
+                                        }
+
+                                        verificando = false
+                                        if (correcto) {
+                                            screen = AuthScreen.AUTHENTICATED
+                                            errorMessage = null
+                                        } else {
+                                            esperaPin = pinManager.esperaRestante()
+                                            errorMessage = "PIN incorrecto"
+                                        }
+                                    }
+                                },
+                                onBack = {
                                     screen = AuthScreen.LOCKED
+                                    errorMessage = null
                                 }
-                            }
-                        )
-
-                        AuthScreen.ENTER_PIN -> PinEntryScreen(
-                            modifier = Modifier.padding(innerPadding),
-                            errorMessage = errorMessage,
-                            esperaMs = esperaPin,
-                            verificando = verificando,
-                            onPinEntered = { pin ->
-                                verificando = true
-                                lifecycleScope.launch {
-                                    //el hash tarda a proposito: fuera del hilo principal para no congelar la pantalla
-                                    val correcto = withContext(Dispatchers.Default) {
-                                        pinManager.intentarPin(pin)
-                                    }
-
-                                    verificando = false
-                                    if (correcto) {
-                                        screen = AuthScreen.AUTHENTICATED
-                                        errorMessage = null
-                                    } else {
-                                        esperaPin = pinManager.esperaRestante()
-                                        errorMessage = "PIN incorrecto"
-                                    }
-                                }
-                            },
-                            onBack = {
-                                screen = AuthScreen.LOCKED
-                                errorMessage = null
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }

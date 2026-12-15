@@ -21,6 +21,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableLongState
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -37,7 +39,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.historialmedico.R
+import com.example.historialmedico.security.PinManager
 import com.example.historialmedico.security.ReglasPin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 //logo y nombre de la app, lo comparten Bloqueo y Crear PIN, solo cambia la linea de abajo
@@ -143,4 +147,18 @@ fun CampoPin(
             .fillMaxWidth()
             .focusRequester(foco)
     )
+}
+
+//la espera por demasiados intentos, baja sola cada segundo hasta 0
+//es la misma del bloqueo: los fallos en cualquier pantalla que pida el PIN cuentan igual
+@Composable
+internal fun rememberEsperaPin(pinManager: PinManager): MutableLongState {
+    val espera = remember { mutableLongStateOf(pinManager.esperaRestante()) }
+    LaunchedEffect(espera.longValue) {
+        if (espera.longValue > 0L) {
+            delay(1_000)
+            espera.longValue = pinManager.esperaRestante()
+        }
+    }
+    return espera
 }

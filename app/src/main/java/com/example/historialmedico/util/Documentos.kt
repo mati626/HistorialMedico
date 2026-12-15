@@ -53,7 +53,7 @@ object Documentos {
     //copia el escaneo del ML kit al almacenamiento interno (queda en cache y android puede borrarlo)
     suspend fun guardar(context: Context, uriEscaneo: String): String? =
         withContext(Dispatchers.IO) {
-            val carpeta = File(context.filesDir, "documentos")
+            val carpeta = carpeta(context)
             carpeta.mkdirs()
             val destino = File(carpeta, "${UUID.randomUUID()}.jpg")
             try {
@@ -77,7 +77,7 @@ object Documentos {
     //escaneos que quedaron sin registro, por ejemplo al salir de un formulario sin guardar
     suspend fun borrarHuerfanos(context: Context, enUso: List<String>) {
         withContext(Dispatchers.IO) {
-            val archivos = File(context.filesDir, "documentos").listFiles()?.toList() ?: return@withContext
+            val archivos = carpeta(context).listFiles()?.toList() ?: return@withContext
             huerfanos(archivos, enUso, System.currentTimeMillis()).forEach { it.delete() }
         }
     }
@@ -92,6 +92,13 @@ object Documentos {
     }
 
     private const val MARGEN_HUERFANOS = 60 * 60 * 1000L
+
+    //todos los escaneos, al borrar todos los datos
+    suspend fun borrarTodos(context: Context) {
+        withContext(Dispatchers.IO) { carpeta(context).deleteRecursively() }
+    }
+
+    private fun carpeta(context: Context) = File(context.filesDir, "documentos")
 
     //abre la imagen con la app del telefono o avisa si ya no esta
     fun abrir(context: Context, uriDocumento: String) {
