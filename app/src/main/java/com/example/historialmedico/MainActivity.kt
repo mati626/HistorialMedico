@@ -8,6 +8,7 @@ import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,7 @@ class MainActivity : FragmentActivity() {
     private lateinit var biometricAuthManager: BiometricAuthManager
     private lateinit var pinManager: PinManager
     private lateinit var database: AppDataBase
+    private val sesion: SesionViewModel by viewModels()
 
     //vacio a proposito: si lo niega, AvisoRecordatorios lo avisa donde hay recordatorios y abre los ajustes
     private val permisoNotificacionesLauncher = registerForActivityResult(
@@ -64,6 +66,7 @@ class MainActivity : FragmentActivity() {
         biometricAuthManager = BiometricAuthManager(this)
         pinManager = PinManager(this)
         database = AppDataBase.getInstance(this)
+        sesion.iniciar(pinManager.hasPinSet())
         lifecycleScope.launch(Dispatchers.IO) {
             AlarmScheduler.reprogramarFaltantes(applicationContext)
             PdfExporter.borrarTemporales(applicationContext)
@@ -80,9 +83,8 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             HistorialMedicoTheme {
-                var screen by remember { mutableStateOf(if (pinManager.hasPinSet()) AuthScreen.LOCKED else AuthScreen.CREATE_PIN) }
+                var screen by sesion::screen
                 var errorMessage by remember { mutableStateOf<String?>(null) }
-                var ultimaSalida by remember { mutableStateOf<Long?>(null) }
                 var verificando by remember { mutableStateOf(false) }
                 var esperaPin by remember { mutableLongStateOf(pinManager.esperaRestante()) }
                 //la tarjeta de emergencia del bloqueo aparece solo si algun paciente esta activado
@@ -103,11 +105,11 @@ class MainActivity : FragmentActivity() {
 
                 //elapsedRealtime sigue contando con la pantalla apagada y no cambia si se ajusta la hora
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-                    ultimaSalida = SystemClock.elapsedRealtime()
+                    sesion.ultimaSalida = SystemClock.elapsedRealtime()
                 }
 
                 LifecycleEventEffect(Lifecycle.Event.ON_START) {
-                    val salida = ultimaSalida
+                    val salida = sesion.ultimaSalida
                     if (screen == AuthScreen.AUTHENTICATED && salida != null && ReglasBloqueo.debeBloquear(
                             SystemClock.elapsedRealtime() - salida, SalidaInterna.activa
                         )

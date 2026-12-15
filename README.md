@@ -120,7 +120,7 @@ El APK queda en la carpeta `salida/`. Su firma de depuración es distinta a la d
 ## En Desarrollo y Pendiente
 - **Registros:** suspender un medicamento sin borrarlo y avisar antes de salir de un formulario con cambios sin guardar
 - **Seguridad:** cambiar el PIN y borrar todos los datos desde la aplicación
-- **Diseño:** tema oscuro desde que se abre la aplicación y orden alfabético que respete tildes y minúsculas
+- **Diseño:** orden alfabético que respete tildes y minúsculas
 - **Documentos:** borrar los escaneos que ya no pertenecen a ningún registro
 - **Vacunas:** registro de vacunas por paciente
 
