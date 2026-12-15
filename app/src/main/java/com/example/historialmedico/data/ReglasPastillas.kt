@@ -34,11 +34,14 @@ object ReglasPastillas {
         else -> null
     }
 
-    fun textoRestantes(cantidad: Int, dias: Int?): String = when {
-        cantidad == 0 -> "Pastillas: 0 (se acabaron)"
-        dias == null -> "Pastillas: $cantidad"
-        dias == 0 -> "Pastillas: $cantidad (no alcanzan para un día)"
-        dias == 1 -> "Pastillas: $cantidad (alcanzan para 1 día)"
-        else -> "Pastillas: $cantidad (alcanzan para $dias días)"
+    fun textoRestantes(cantidad: Int, dias: Int?): String = "Pastillas: ${textoCantidad(cantidad, dias)}"
+
+    //sin la palabra pastillas, para el detalle que ya la tiene como titulo
+    fun textoCantidad(cantidad: Int, dias: Int?): String = when {
+        cantidad == 0 -> "0 (se acabaron)"
+        dias == null -> "$cantidad"
+        dias == 0 -> "$cantidad (no alcanzan para un día)"
+        dias == 1 -> "$cantidad (alcanzan para 1 día)"
+        else -> "$cantidad (alcanzan para $dias días)"
     }
 }
