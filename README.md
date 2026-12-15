@@ -76,6 +76,15 @@ Este proyecto sigue el modelo GitFlow:
 - **feature/emergencia-yo-primero** - el dueño del teléfono aparece primero en la información de emergencia
 - **feature/icono-app** - icono propio de la aplicación
 - **feature/rediseno-pacientes** - avatar con la inicial, fecha en Hoy y botones de alto mínimo 56
+- **feature/pdf-emergencia** - alergias, enfermedades y contacto de emergencia en el PDF
+- **fix/pastillas-fantasma** - desmarcar una toma devuelve solo las pastillas que se descontaron
+- **fix/notificaciones-tomas** - sin recordatorio si la toma ya está marcada y notificación que se quita al marcarla
+- **fix/modo-oscuro** - sin volver al bloqueo al cambiar el tema y fondo oscuro desde que se abre la app
+- **fix/orden-alfabetico** - orden por nombre en español, con tildes, minúsculas y la ñ
+- **fix/pastillas-repetido** - texto de las pastillas sin repetir el título en el detalle del medicamento
+- **feature/avisar-cambios** - aviso antes de salir de un formulario con cambios sin guardar
+- **fix/documentos-huerfanos** - borrado de los escaneos que no pertenecen a ningún registro
+- **feature/suspender-medicamento** - suspender y reanudar un medicamento sin borrarlo
 
 ## Como Correr el Proyecto
 
