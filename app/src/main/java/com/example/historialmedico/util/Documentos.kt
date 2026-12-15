@@ -74,6 +74,25 @@ object Documentos {
         withContext(Dispatchers.IO) { archivo(uriDocumento)?.delete() }
     }
 
+    //escaneos que quedaron sin registro, por ejemplo al salir de un formulario sin guardar
+    suspend fun borrarHuerfanos(context: Context, enUso: List<String>) {
+        withContext(Dispatchers.IO) {
+            val archivos = File(context.filesDir, "documentos").listFiles()?.toList() ?: return@withContext
+            huerfanos(archivos, enUso, System.currentTimeMillis()).forEach { it.delete() }
+        }
+    }
+
+    //los de la ultima hora no: pueden estar en un formulario abierto o en un guardado que aun no termina
+    internal fun huerfanos(archivos: List<File>, enUso: List<String>, ahora: Long): List<File> {
+        //se compara por nombre, la ruta guardada puede empezar distinto (/data/user/0 o /data/data)
+        val nombresEnUso = enUso.map { it.substringAfterLast('/') }.toSet()
+        return archivos.filter {
+            it.isFile && it.name !in nombresEnUso && it.lastModified() < ahora - MARGEN_HUERFANOS
+        }
+    }
+
+    private const val MARGEN_HUERFANOS = 60 * 60 * 1000L
+
     //abre la imagen con la app del telefono o avisa si ya no esta
     fun abrir(context: Context, uriDocumento: String) {
         val archivo = archivo(uriDocumento)

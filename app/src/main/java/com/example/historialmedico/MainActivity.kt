@@ -40,6 +40,7 @@ import com.example.historialmedico.ui.auth.LockScreen
 import com.example.historialmedico.ui.auth.PinEntryScreen
 import com.example.historialmedico.ui.historial.PacientesScreen
 import com.example.historialmedico.ui.theme.HistorialMedicoTheme
+import com.example.historialmedico.util.Documentos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -70,6 +71,10 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             AlarmScheduler.reprogramarFaltantes(applicationContext)
             PdfExporter.borrarTemporales(applicationContext)
+            //solo al abrir de cero: si android recrea la pantalla, un formulario puede volver con un escaneo sin guardar
+            if (savedInstanceState == null) {
+                Documentos.borrarHuerfanos(applicationContext, database.pacienteDao().getDocumentosEnUso())
+            }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

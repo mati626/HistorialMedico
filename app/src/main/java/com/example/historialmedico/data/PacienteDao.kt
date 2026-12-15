@@ -29,6 +29,15 @@ interface PacienteDao {
     )
     suspend fun getDocumentos(pacienteId: Long): List<String>
 
+    //los de todos los pacientes, para borrar los archivos que ya no son de ningun registro
+    @Query(
+        """SELECT documentoUri FROM medicamentos WHERE documentoUri IS NOT NULL
+        UNION ALL
+        SELECT documentoUri FROM examenes WHERE documentoUri IS NOT NULL
+    """
+    )
+    suspend fun getDocumentosEnUso(): List<String>
+
     @Insert
     suspend fun insert(paciente: Paciente): Long
 
