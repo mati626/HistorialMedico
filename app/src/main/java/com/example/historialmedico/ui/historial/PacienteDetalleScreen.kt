@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.historialmedico.R
+import com.example.historialmedico.alarms.RecordatorioReceiver
 import com.example.historialmedico.data.Alarma
 import com.example.historialmedico.data.AlarmaDao
 import com.example.historialmedico.data.ControlToma
@@ -514,6 +515,7 @@ private fun PestanaHoy(
         .collectAsState(initial = emptyList())
     val hayRecordatorios by remember { alarmaDao.hayActivas() }.collectAsState(initial = false)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val tomasDeHoy = if (medicamentos != null && alarmas != null && controles != null)
         calcularTomasDeHoy(medicamentos, alarmas, controles) else null
@@ -521,6 +523,8 @@ private fun PestanaHoy(
     val examen = proximoExamen(examenes, hoy)
 
     fun marcar(toma: TomaDeHoy, tomada: Boolean) {
+        //si el recordatorio ya llego, ya no hace falta que siga en la barra
+        if (tomada) RecordatorioReceiver.quitarNotificacion(context, toma.alarmaId)
         scope.launch {
             //si sale de la pantalla justo despues de tocar, la toma igual se guarda
             withContext(NonCancellable) {
@@ -686,7 +690,7 @@ private fun TarjetaProximo(etiqueta: String, nombre: String, fecha: String, luga
 }
 
 //una toma es un recordatorio de un medicamento para hoy
-private data class TomaDeHoy(val medicamento: Medicamento, val hora: Int, val tomada: Boolean)
+private data class TomaDeHoy(val alarmaId: Long, val medicamento: Medicamento, val hora: Int, val tomada: Boolean)
 
 //junta cada recordatorio con su medicamento y lo marcado hoy, primero las pendientes y por hora
 private fun calcularTomasDeHoy(
@@ -700,7 +704,7 @@ private fun calcularTomasDeHoy(
         //si la alarma llega antes que su medicamento, se salta hasta la siguiente actualizacion
         val medicamento = alarma.medicamentoId?.let { porId[it] } ?: return@mapNotNull null
         val hora = alarma.hora ?: return@mapNotNull null
-        TomaDeHoy(medicamento, hora, tomada = (medicamento.id to hora) in tomadas)
+        TomaDeHoy(alarma.id, medicamento, hora, tomada = (medicamento.id to hora) in tomadas)
     }.sortedWith(compareBy<TomaDeHoy>({ it.tomada }, { it.hora }))
 }
 

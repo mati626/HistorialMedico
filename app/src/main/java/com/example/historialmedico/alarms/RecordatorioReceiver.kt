@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.example.historialmedico.data.Medicamento
 import com.example.historialmedico.data.ReglasPastillas
+import com.example.historialmedico.util.Fechas
 
 class RecordatorioReceiver : BroadcastReceiver() {
 
@@ -34,6 +35,11 @@ class RecordatorioReceiver : BroadcastReceiver() {
                 val alarma = database.alarmaDao().getById(alarmaId)
                 if (alarma == null || !alarma.activo) return@launch
 
+                if (tomaYaMarcada(database, alarma)) {
+                    //la marcaron en Hoy antes de su hora: hoy no se avisa, pero queda para mañana
+                    AlarmScheduler.programar(context, alarma)
+                    return@launch
+                }
                 val texto = textoNotificacion(database, alarma) ?: return@launch
                 val mostrada = mostrarNotificacion(context, alarmaId, texto.first, texto.second)
                 if (alarma.hora != null) {
@@ -45,6 +51,14 @@ class RecordatorioReceiver : BroadcastReceiver() {
                 pendingResult.finish()
             }
         }
+    }
+
+    //solo las alarmas de medicamento tienen toma, las de hora medica siempre avisan
+    private suspend fun tomaYaMarcada(database: AppDataBase, alarma: Alarma): Boolean {
+        val medicamentoId = alarma.medicamentoId ?: return false
+        val hora = alarma.hora ?: return false
+        val fecha = Fechas.fechaDeLaToma(hora, System.currentTimeMillis())
+        return database.controlTomaDao().estaTomada(medicamentoId, fecha, hora) == true
     }
 
     private suspend fun textoNotificacion(
@@ -131,5 +145,10 @@ class RecordatorioReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_ALARMA_ID = "extra_alarma_id"
         const val CANAL_ID = "recordatorios_canal"
+
+        //la notificacion se muestra con el id de su alarma, asi se puede quitar al marcar la toma
+        fun quitarNotificacion(context: Context, alarmaId: Long) {
+            NotificationManagerCompat.from(context).cancel(alarmaId.toInt())
+        }
     }
 }
