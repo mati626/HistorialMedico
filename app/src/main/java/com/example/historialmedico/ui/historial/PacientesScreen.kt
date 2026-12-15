@@ -48,6 +48,8 @@ import com.example.historialmedico.data.Perfil
 import com.example.historialmedico.data.PerfilDao
 import com.example.historialmedico.data.PresionArterialDao
 import com.example.historialmedico.data.ReglasPaciente
+import com.example.historialmedico.security.PinManager
+import com.example.historialmedico.ui.auth.CambiarPinScreen
 import com.example.historialmedico.ui.components.AvisoPrivacidadScreen
 import com.example.historialmedico.ui.components.AvisoRecordatorios
 import com.example.historialmedico.ui.perfil.CrearPerfilScreen
@@ -67,6 +69,7 @@ fun PacientesScreen(
     alarmaDao: AlarmaDao,
     controlTomaDao: ControlTomaDao,
     presionArterialDao: PresionArterialDao,
+    pinManager: PinManager,
     modifier: Modifier = Modifier,
 ) {
     var cargando by remember { mutableStateOf(true) }
@@ -157,6 +160,7 @@ fun PacientesScreen(
                 else -> ListaPacientesScreen(
                     pacientes = pacientes,
                     alarmaDao = alarmaDao,
+                    pinManager = pinManager,
                     modifier = modifier.safeDrawingPadding(),
                     onPacienteClick = { pacienteId = it.id },
                     onAgregar = { agregando = true }
@@ -170,6 +174,7 @@ fun PacientesScreen(
 private fun ListaPacientesScreen(
     pacientes: List<Paciente>,
     alarmaDao: AlarmaDao,
+    pinManager: PinManager,
     modifier: Modifier = Modifier,
     onPacienteClick: (Paciente) -> Unit,
     onAgregar: () -> Unit
@@ -178,9 +183,14 @@ private fun ListaPacientesScreen(
     //se renueva al volver a la app, asi la edad cambia el dia del cumpleaños
     val hoy = Fechas.millisAIso(rememberAhora())
     var leyendoAviso by rememberSaveable { mutableStateOf(false) }
+    var cambiandoPin by rememberSaveable { mutableStateOf(false) }
 
     if (leyendoAviso) {
         AvisoPrivacidadScreen(onVolver = { leyendoAviso = false }, modifier = modifier)
+        return
+    }
+    if (cambiandoPin) {
+        CambiarPinScreen(pinManager = pinManager, modifier = modifier, onVolver = { cambiandoPin = false })
         return
     }
 
@@ -215,7 +225,8 @@ private fun ListaPacientesScreen(
             pacientes.forEach { paciente ->
                 TarjetaPaciente(paciente, hoy, onClick = { onPacienteClick(paciente) })
             }
-            //al final de la lista, para leerlo cuando quiera
+            //al final de la lista, para usarlos cuando quiera
+            TextButton(onClick = { cambiandoPin = true }) { Text("Cambiar PIN") }
             TextButton(onClick = { leyendoAviso = true }) { Text("Aviso de privacidad") }
         }
         BotonAgregar(texto = "Agregar paciente", habilitado = true, onClick = onAgregar)

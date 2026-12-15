@@ -138,6 +138,7 @@ class MainActivity : FragmentActivity() {
                             alarmaDao = database.alarmaDao(),
                             presionArterialDao = database.presionArterialDao(),
                             controlTomaDao = database.controlTomaDao(),
+                            pinManager = pinManager,
                         )
 
                         AuthScreen.LOCKED -> LockScreen(
