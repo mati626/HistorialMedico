@@ -117,6 +117,12 @@ object PdfExporter {
         escribir("Estado civil: ${paciente.estadoCivil?.etiqueta ?: SIN_REGISTRAR}", paintTexto)
         escribir("Previsión: ${paciente.prevision?.etiqueta ?: SIN_REGISTRAR}", paintTexto)
         escribir("Grupo sanguíneo: ${paciente.grupoSanguineo?.etiqueta ?: SIN_REGISTRAR}", paintTexto)
+        escribir("Alergias: ${paciente.alergias ?: SIN_REGISTRAR}", paintTexto)
+        escribir("Enfermedades: ${paciente.enfermedades ?: SIN_REGISTRAR}", paintTexto)
+
+        seccion("Contacto de emergencia")
+        val contacto = listOfNotNull(paciente.contactoNombre, paciente.contactoTelefono).joinToString(" - ")
+        escribir(contacto.ifEmpty { SIN_REGISTRAR }, paintTexto)
 
         seccion("Medicamentos")
         if (medicamentos.isEmpty()) {
