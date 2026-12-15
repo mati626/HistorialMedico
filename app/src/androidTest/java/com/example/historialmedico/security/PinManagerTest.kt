@@ -71,4 +71,27 @@ class PinManagerTest {
         assertFalse(HashPin.esAntiguo(prefs.getString("pin_hash", null)!!))
         assertTrue(pinManager.intentarPin("1234"))
     }
+
+    //el PIN no se puede recuperar, si el cambio falla el usuario pierde el acceso a sus datos
+    @Test
+    fun cambiarPin_conElActual_entraSoloConElNuevo() {
+        pinManager.setPin("1234")
+
+        assertTrue(pinManager.cambiarPin("1234", "567890"))
+
+        assertTrue(pinManager.intentarPin("567890"))
+        assertFalse(pinManager.intentarPin("1234"))
+    }
+
+    @Test
+    fun cambiarPin_actualIncorrecto_noCambiaYCuentaElIntento() {
+        pinManager.setPin("1234")
+
+        repeat(ReglasIntentos.INTENTOS_LIBRES) { assertFalse(pinManager.cambiarPin("0000", "5678")) }
+
+        //los fallos al cambiarlo tambien activan la espera del bloqueo
+        assertTrue(pinManager.esperaRestante() > 0L)
+        pinManager.reiniciarIntentos()
+        assertTrue(pinManager.intentarPin("1234"))
+    }
 }

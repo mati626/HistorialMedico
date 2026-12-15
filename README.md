@@ -85,6 +85,7 @@ Este proyecto sigue el modelo GitFlow:
 - **feature/avisar-cambios** - aviso antes de salir de un formulario con cambios sin guardar
 - **fix/documentos-huerfanos** - borrado de los escaneos que no pertenecen a ningún registro
 - **feature/suspender-medicamento** - suspender y reanudar un medicamento sin borrarlo
+- **feature/cambiar-pin** - cambio del PIN pidiendo el actual, con el mismo límite de intentos del bloqueo
 
 ## Como Correr el Proyecto
 
@@ -105,7 +106,7 @@ El APK queda en la carpeta `salida/`. Su firma de depuración es distinta a la d
 
 ## Estado Actual
 
-- **Autenticación:** biometría y PIN de respaldo funcionando.
+- **Autenticación:** biometría y PIN de respaldo funcionando. Desde la lista de pacientes, "Cambiar PIN" pide el PIN actual y el nuevo dos veces. Los intentos fallidos cuentan igual que en el bloqueo, así que esa pantalla no sirve para adivinar el PIN. La huella no cambia.
 - **Perfil y pacientes:** en el primer inicio se crea el perfil del titular, con la opción de registrarse también como paciente. La lista de pacientes muestra la inicial, la relación, la edad y un aviso si falta completar la ficha. Cada paciente tiene una pestaña **Ficha** con sus datos personales, de salud y de contacto de emergencia, desde donde se editan o se elimina al paciente. Al guardar, la ficha exige todos los datos personales, y el grupo sanguíneo admite "No lo sabe" para no inventar un dato peligroso. La relación se elige de una lista, solo puede haber un paciente registrado como "Yo" y no se puede repetir un paciente con el mismo nombre y relación. Las reglas están en `data/ReglasPaciente.kt`.
 - **Diseño y navegación:** la pantalla de cada paciente abre en **Hoy**, con la fecha del día, las tomas pendientes, la próxima hora médica y el próximo examen agendado. **Historial** muestra cuatro tarjetas (medicamentos, horas médicas, exámenes y presión arterial) con un resumen de cada una. Al tocar una se abre su lista, y cada registro se abre con "Ver detalle". Los formularios se muestran en una pantalla aparte y conservan lo escrito al cambiar de pestaña. Si se intenta salir de un formulario con cambios sin guardar, la aplicación pregunta antes de descartarlos. Eliminar solo está dentro del detalle y pide confirmación. **Compartir** genera el PDF. El tema usa la fuente Inter, con modo claro y oscuro según el ajuste del teléfono.
 - **Historial médico:** registro, edición y eliminación de medicamentos, horas médicas, exámenes y presiones por paciente. Al editar una hora médica, el recordatorio solo se vuelve a programar si cambia la fecha o la anticipación; al editar un medicamento, solo cambian las alarmas de las horas agregadas o quitadas. Medicamentos y exámenes permiten escanear y adjuntar documentos con ML Kit Document Scanner. Los documentos escaneados se copian al almacenamiento interno de la aplicación, para que no se pierdan si se borra el caché, y se eliminan junto con el medicamento, examen o paciente al que pertenecen. Al abrir la aplicación se borran los escaneos de más de una hora que no pertenecen a ningún registro, por ejemplo los de un formulario que se cerró sin guardar. Las fechas y horas se eligen con calendario y reloj.
@@ -122,13 +123,13 @@ El APK queda en la carpeta `salida/`. Su firma de depuración es distinta a la d
 - **CI/CD:** GitHub Actions compila el proyecto y ejecuta las pruebas unitarias en cada push.
 - **Pruebas:**
   - 126 casos unitarios (conversión de fechas, día de la toma de un recordatorio atrasado, orden alfabético en español, reglas de las alarmas, reglas del PIN, tiempo de bloqueo, intentos y hash del PIN, reglas del estado y la fecha de los exámenes, reglas de recuento de pastillas, escaneos sin registro que se pueden borrar, edad y datos del paciente, datos de emergencia, lectura de medicamentos y presión desde el texto escaneado, y reglas de texto con entradas inválidas: vacías, solo espacios, demasiado largas, con números, emojis o símbolos), que el CI ejecuta en cada push.
-  - 26 casos de integración sobre la base de datos (creación del perfil, medicamentos con alarmas, un medicamento suspendido y reanudado que apaga y vuelve a activar sus alarmas, editar uno suspendido sin reanudarlo, borrado en cascada de un paciente, una toma marcada dos veces que descuenta una sola pastilla, tomas desmarcadas que devuelven solo las pastillas descontadas, un examen que se conserva al borrar su hora médica y los pacientes que se muestran en emergencia), sobre el cifrado (clave de la base y paso de una base sin cifrar a cifrada) y sobre el PIN cifrado.
+  - 28 casos de integración sobre la base de datos (creación del perfil, medicamentos con alarmas, un medicamento suspendido y reanudado que apaga y vuelve a activar sus alarmas, editar uno suspendido sin reanudarlo, borrado en cascada de un paciente, una toma marcada dos veces que descuenta una sola pastilla, tomas desmarcadas que devuelven solo las pastillas descontadas, un examen que se conserva al borrar su hora médica y los pacientes que se muestran en emergencia), sobre el cifrado (clave de la base y paso de una base sin cifrar a cifrada) y sobre el PIN cifrado (incluido cambiarlo con el PIN actual y que un PIN actual incorrecto no lo cambie y cuente el intento).
   - 5 pruebas de extremo a extremo que entran con PIN: exportar el PDF de un paciente, registrar una presión arterial, rechazar un PIN incorrecto, marcar una toma en Hoy que descuenta una pastilla y activar la información de emergencia para verla desde el bloqueo.
   - Las de integración y extremo a extremo se ejecutan desde Android Studio en un emulador; el CI no las ejecuta.
   - Las de extremo a extremo borran los datos de la aplicacion en el dispositivo donde se ejecutan.
 
 ## En Desarrollo y Pendiente
-- **Seguridad:** cambiar el PIN y borrar todos los datos desde la aplicación
+- **Seguridad:** borrar todos los datos desde la aplicación
 - **Vacunas:** registro de vacunas por paciente
 
 ## Licencia

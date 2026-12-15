@@ -35,6 +35,14 @@ class PinManager(context: Context) {
         return correcto
     }
 
+    //pide el actual con la misma cuenta de intentos del bloqueo, asi esta pantalla no sirve para adivinarlo
+    //el PIN no cifra la base, solo se reemplaza su hash
+    fun cambiarPin(actual: String, nuevo: String): Boolean {
+        if (!intentarPin(actual)) return false
+        setPin(nuevo)
+        return true
+    }
+
     fun esperaRestante(): Long {
         val fallidos = prefs.getInt(KEY_FALLIDOS, 0)
         val ultimo = prefs.getLong(KEY_ULTIMO_INTENTO, 0L)

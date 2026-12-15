@@ -13,4 +13,8 @@ object ReglasPin{
     //error del campo de confirmacion, o null si los dos PIN son iguales
     fun errorDeConfirmacion(pin: String, confirmacion: String): String? =
         if (pin != confirmacion) "Los PIN no coinciden" else null
+
+    //al cambiarlo, uno igual al actual no cambia nada
+    fun errorDeIgualAlActual(actual: String, nuevo: String): String? =
+        if (actual == nuevo) "El PIN nuevo debe ser distinto del actual" else null
 }
