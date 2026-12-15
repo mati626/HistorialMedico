@@ -29,7 +29,7 @@ El codigo esta organizado por paquetes segun responsabilidad:
 - `security` - biometría, manejo del PIN cifrado, hash y límite de intentos del PIN, reglas de bloqueo y clave de la base de datos.
 - `alarms` - programación de recordatorios, receivers de notificaciones y revisión de los permisos que necesitan.
 - `export` - generación del PDF del historial.
-- `util` - utilidades de formato y conversión de fechas, reglas de texto compartidas por los formularios, guardado de los documentos escaneados y lectura de texto con ML Kit.
+- `util` - utilidades de formato y conversión de fechas, orden alfabético en español, reglas de texto compartidas por los formularios, guardado de los documentos escaneados y lectura de texto con ML Kit.
 
 ## Modelo de datos
 
@@ -111,7 +111,7 @@ El APK queda en la carpeta `salida/`. Su firma de depuración es distinta a la d
 - **Exportación:** desde la pestaña Compartir, el botón "Compartir historial en PDF" genera un PDF con la ficha del paciente (datos personales, grupo sanguíneo, alergias, enfermedades y contacto de emergencia) y su historial completo (medicamentos, horas médicas, exámenes y presión arterial, incluidas las imágenes escaneadas) y lo comparte mediante el selector de apps del sistema. El PDF indica la fecha en que se generó, parte el texto largo entre páginas, reduce las imágenes para no agotar la memoria y muestra "(Documento no disponible)" si falta un archivo. El PDF temporal se borra al generar otro y al volver a abrir la aplicación.
 - **CI/CD:** GitHub Actions compila el proyecto y ejecuta las pruebas unitarias en cada push.
 - **Pruebas:**
-  - 122 casos unitarios (conversión de fechas, día de la toma de un recordatorio atrasado, reglas de las alarmas, reglas del PIN, tiempo de bloqueo, intentos y hash del PIN, reglas del estado y la fecha de los exámenes, reglas de recuento de pastillas, edad y datos del paciente, datos de emergencia, lectura de medicamentos y presión desde el texto escaneado, y reglas de texto con entradas inválidas: vacías, solo espacios, demasiado largas, con números, emojis o símbolos), que el CI ejecuta en cada push.
+  - 124 casos unitarios (conversión de fechas, día de la toma de un recordatorio atrasado, orden alfabético en español, reglas de las alarmas, reglas del PIN, tiempo de bloqueo, intentos y hash del PIN, reglas del estado y la fecha de los exámenes, reglas de recuento de pastillas, edad y datos del paciente, datos de emergencia, lectura de medicamentos y presión desde el texto escaneado, y reglas de texto con entradas inválidas: vacías, solo espacios, demasiado largas, con números, emojis o símbolos), que el CI ejecuta en cada push.
   - 24 casos de integración sobre la base de datos (creación del perfil, medicamentos con alarmas, borrado en cascada de un paciente, una toma marcada dos veces que descuenta una sola pastilla, tomas desmarcadas que devuelven solo las pastillas descontadas, un examen que se conserva al borrar su hora médica y los pacientes que se muestran en emergencia), sobre el cifrado (clave de la base y paso de una base sin cifrar a cifrada) y sobre el PIN cifrado.
   - 5 pruebas de extremo a extremo que entran con PIN: exportar el PDF de un paciente, registrar una presión arterial, rechazar un PIN incorrecto, marcar una toma en Hoy que descuenta una pastilla y activar la información de emergencia para verla desde el bloqueo.
   - Las de integración y extremo a extremo se ejecutan desde Android Studio en un emulador; el CI no las ejecuta.
@@ -120,7 +120,6 @@ El APK queda en la carpeta `salida/`. Su firma de depuración es distinta a la d
 ## En Desarrollo y Pendiente
 - **Registros:** suspender un medicamento sin borrarlo y avisar antes de salir de un formulario con cambios sin guardar
 - **Seguridad:** cambiar el PIN y borrar todos los datos desde la aplicación
-- **Diseño:** orden alfabético que respete tildes y minúsculas
 - **Documentos:** borrar los escaneos que ya no pertenecen a ningún registro
 - **Vacunas:** registro de vacunas por paciente
 

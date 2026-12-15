@@ -6,12 +6,17 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.example.historialmedico.util.OrdenAlfabetico
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 @Dao
 interface MedicamentoDao {
-    @Query("SELECT * FROM medicamentos WHERE pacienteId= :pacienteId ORDER BY nombre ASC")
-    fun getByPaciente(pacienteId: Long): Flow<List<Medicamento>>
+    @Query("SELECT * FROM medicamentos WHERE pacienteId= :pacienteId")
+    fun getByPacienteSinOrden(pacienteId: Long): Flow<List<Medicamento>>
+
+    fun getByPaciente(pacienteId: Long): Flow<List<Medicamento>> =
+        getByPacienteSinOrden(pacienteId).map { lista -> OrdenAlfabetico.ordenar(lista) { it.nombre } }
 
     @Query("SELECT * FROM medicamentos WHERE id= :id")
     suspend fun getById(id: Long): Medicamento?

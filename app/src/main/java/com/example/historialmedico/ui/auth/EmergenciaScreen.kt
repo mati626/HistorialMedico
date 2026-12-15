@@ -44,6 +44,7 @@ import com.example.historialmedico.ui.historial.BarraVolver
 import com.example.historialmedico.ui.historial.NombreYDosis
 import com.example.historialmedico.ui.historial.rememberAhora
 import com.example.historialmedico.util.Fechas
+import com.example.historialmedico.util.OrdenAlfabetico
 
 //se abre desde el bloqueo sin PIN, solo lee los pacientes que el dueño activo en su ficha
 @Composable
@@ -193,7 +194,7 @@ private fun TarjetaPacienteEmergencia(datos: PacienteEmergencia, hoy: String, on
                     Text("No registrados", style = MaterialTheme.typography.bodyLarge)
                 }
                 //@Relation no asegura el orden, se ordenan aqui por nombre
-                datos.medicamentos.sortedBy { it.nombre.lowercase() }.forEach {
+                OrdenAlfabetico.ordenar(datos.medicamentos) { it.nombre }.forEach {
                     NombreYDosis(it, MaterialTheme.typography.bodyLarge)
                 }
             }

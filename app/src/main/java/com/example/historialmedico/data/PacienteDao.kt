@@ -7,11 +7,16 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import androidx.room.Update
+import com.example.historialmedico.util.OrdenAlfabetico
+import kotlinx.coroutines.flow.map
 
 @Dao
 interface PacienteDao {
-    @Query("SELECT * FROM pacientes WHERE perfilId = :perfilId ORDER BY nombre ASC")
-    fun getByPerfil(perfilId: Long): Flow<List<Paciente>>
+    @Query("SELECT * FROM pacientes WHERE perfilId = :perfilId")
+    fun getByPerfilSinOrden(perfilId: Long): Flow<List<Paciente>>
+
+    fun getByPerfil(perfilId: Long): Flow<List<Paciente>> =
+        getByPerfilSinOrden(perfilId).map { lista -> OrdenAlfabetico.ordenar(lista) { it.nombre } }
 
     @Query("SELECT * FROM pacientes WHERE id = :id")
     suspend fun getById(id: Long): Paciente?
@@ -35,11 +40,15 @@ interface PacienteDao {
 
     //la pantalla de emergencia solo lee esto: los pacientes que el dueño activo, cada uno con sus medicamentos
     @Transaction
-    @Query(
-        """SELECT * FROM pacientes WHERE mostrarEmergencia = 1
-        ORDER BY (relacion = '${ReglasPaciente.YO}') DESC, nombre ASC"""
-    )
-    fun getParaEmergencia(): Flow<List<PacienteEmergencia>>
+    @Query("SELECT * FROM pacientes WHERE mostrarEmergencia = 1")
+    fun getParaEmergenciaSinOrden(): Flow<List<PacienteEmergencia>>
+
+    //el dueño del telefono primero y despues el resto por nombre, sortedBy no desordena los empates
+    fun getParaEmergencia(): Flow<List<PacienteEmergencia>> =
+        getParaEmergenciaSinOrden().map { lista ->
+            OrdenAlfabetico.ordenar(lista) { it.paciente.nombre }
+                .sortedByDescending { it.paciente.relacion == ReglasPaciente.YO }
+        }
 
     //el bloqueo muestra la tarjeta de emergencia solo si hay algun paciente activado
     @Query("SELECT EXISTS(SELECT 1 FROM pacientes WHERE mostrarEmergencia = 1)")
