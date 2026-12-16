@@ -18,8 +18,9 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         Alarma::class,
         PresionArterial::class,
         ControlToma::class,
-        Vacuna::class],
-    version = 12, exportSchema = true,
+        Vacuna::class,
+        TomasDelDia::class],
+    version = 13, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 7, to = 8),
         //columnas de emergencia en pacientes
@@ -29,7 +30,9 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         //fecha en que se suspendio un medicamento
         AutoMigration(from = 10, to = 11),
         //tabla nueva de vacunas y columna vacunaId en alarmas para el aviso de la proxima dosis
-        AutoMigration(from = 11, to = 12)
+        AutoMigration(from = 11, to = 12),
+        //tomas de cada dia para el calendario y si asistio a cada hora medica
+        AutoMigration(from = 12, to = 13)
     ]
 )
 abstract class AppDataBase : RoomDatabase() {
@@ -45,6 +48,8 @@ abstract class AppDataBase : RoomDatabase() {
     abstract fun controlTomaDao(): ControlTomaDao
 
     abstract fun vacunaDao(): VacunaDao
+
+    abstract fun tomasDelDiaDao(): TomasDelDiaDao
 
     companion object {
         private const val NOMBRE = "historial_medico.db"

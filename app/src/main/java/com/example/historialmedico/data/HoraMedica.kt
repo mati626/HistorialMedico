@@ -23,5 +23,7 @@ data class HoraMedica(
     val pacienteId: Long,
     val especialidad: String,
     val fechaHora: Long,
-    val lugar: String
+    val lugar: String,
+    //si fue a la consulta, null mientras no responda o si todavia no pasa
+    val asistio: Boolean? = null
 )

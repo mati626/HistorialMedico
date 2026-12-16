@@ -13,6 +13,7 @@ import com.example.historialmedico.data.HoraMedica
 import com.example.historialmedico.data.Medicamento
 import com.example.historialmedico.data.Paciente
 import com.example.historialmedico.data.PresionArterial
+import com.example.historialmedico.data.ReglasAsistencia
 import com.example.historialmedico.data.ReglasExamen
 import com.example.historialmedico.data.Vacuna
 import com.example.historialmedico.util.Fechas
@@ -142,8 +143,10 @@ object PdfExporter {
             escribir("Sin horas médicas registradas", paintTexto)
         } else {
             horasMedicas.forEach { hora ->
+                //solo si respondio, una consulta sin respuesta no se marca como falta
+                val asistencia = hora.asistio?.let { " - ${ReglasAsistencia.texto(it)}" }.orEmpty()
                 escribir(
-                    "- ${hora.especialidad} - ${Fechas.fechaHoraVisible(hora.fechaHora)} (${hora.lugar})",
+                    "- ${hora.especialidad} - ${Fechas.fechaHoraVisible(hora.fechaHora)} (${hora.lugar})$asistencia",
                     paintTexto
                 )
             }

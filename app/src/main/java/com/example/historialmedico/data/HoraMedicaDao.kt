@@ -25,6 +25,10 @@ interface HoraMedicaDao {
     @Delete
     suspend fun delete(horaMedica: HoraMedica)
 
+    //cambia solo la respuesta, el resto de la hora no se toca
+    @Query("UPDATE horas_medicas SET asistio = :asistio WHERE id = :id")
+    suspend fun setAsistio(id: Long, asistio: Boolean?)
+
     @Insert
     suspend fun insertAlarma(alarma: Alarma): Long
 

@@ -42,6 +42,7 @@ import com.example.historialmedico.ui.auth.PinEntryScreen
 import com.example.historialmedico.ui.historial.PacientesScreen
 import com.example.historialmedico.ui.theme.HistorialMedicoTheme
 import com.example.historialmedico.util.Documentos
+import com.example.historialmedico.util.Fechas
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -72,6 +73,8 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             AlarmScheduler.reprogramarFaltantes(applicationContext)
             PdfExporter.borrarTemporales(applicationContext)
+            //el dia queda en el calendario aunque no se abra cada paciente
+            database.tomasDelDiaDao().actualizarTodos(Fechas.hoyIso())
             //solo al abrir de cero: si android recrea la pantalla, un formulario puede volver con un escaneo sin guardar
             if (savedInstanceState == null) {
                 Documentos.borrarHuerfanos(applicationContext, database.pacienteDao().getDocumentosEnUso())
@@ -146,6 +149,7 @@ class MainActivity : FragmentActivity() {
                                 presionArterialDao = database.presionArterialDao(),
                                 controlTomaDao = database.controlTomaDao(),
                                 vacunaDao = database.vacunaDao(),
+                                tomasDelDiaDao = database.tomasDelDiaDao(),
                                 pinManager = pinManager,
                                 onBorrarTodo = { sesion.borrarTodo(applicationContext, database, pinManager) },
                             )
