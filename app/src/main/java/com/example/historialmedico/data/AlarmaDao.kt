@@ -27,10 +27,22 @@ interface AlarmaDao {
 
     @Query(
         """
+        SELECT alarmas.* FROM alarmas
+        INNER JOIN vacunas ON alarmas.vacunaId = vacunas.id
+        WHERE vacunas.pacienteId = :pacienteId
+    """
+    )
+    fun getDeVacunas(pacienteId: Long): Flow<List<Alarma>>
+
+    //todas las del paciente, para cancelarlas en el sistema antes de borrarlo
+    @Query(
+        """
         SELECT alarmas.id FROM alarmas
         LEFT JOIN medicamentos ON alarmas.medicamentoId = medicamentos.id
         LEFT JOIN horas_medicas ON alarmas.horaMedicaId = horas_medicas.id
+        LEFT JOIN vacunas ON alarmas.vacunaId = vacunas.id
         WHERE medicamentos.pacienteId = :pacienteId OR horas_medicas.pacienteId = :pacienteId
+            OR vacunas.pacienteId = :pacienteId
     """
     )
     suspend fun getIdsByPaciente(pacienteId: Long): List<Long>

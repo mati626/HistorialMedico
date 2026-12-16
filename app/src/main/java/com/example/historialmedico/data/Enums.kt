@@ -1,5 +1,16 @@
 package com.example.historialmedico.data
 
+enum class DosisVacuna(val etiqueta: String){
+    PRIMERA("Primera dosis"),
+    SEGUNDA("Segunda dosis"),
+    TERCERA("Tercera dosis"),
+    REFUERZO("Refuerzo"),
+    UNICA("Dosis única"),
+    ANUAL("Dosis anual"),
+    //una vacuna antigua puede no tener anotada la dosis, igual que el grupo sanguineo
+    NO_SABE("No lo sabe")
+}
+
 enum class EstadoExamen(val etiqueta: String){
     SOLICITADO("Solicitado"),
     AGENDADO("Agendado"),
