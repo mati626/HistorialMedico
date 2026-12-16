@@ -53,7 +53,7 @@ class RecordatorioReceiver : BroadcastReceiver() {
         }
     }
 
-    //solo las alarmas de medicamento tienen toma, las de hora medica siempre avisan
+    //solo las alarmas de medicamento tienen toma, las de hora medica y vacuna siempre avisan
     private suspend fun tomaYaMarcada(database: AppDataBase, alarma: Alarma): Boolean {
         val medicamentoId = alarma.medicamentoId ?: return false
         val hora = alarma.hora ?: return false
@@ -72,6 +72,13 @@ class RecordatorioReceiver : BroadcastReceiver() {
             val mensaje = "${medicamento.nombre} - ${medicamento.dosis}"
             val aviso = avisoPastillas(database, medicamento)
             return "Medicamento de ${paciente.nombre}" to if (aviso == null) mensaje else "$mensaje\n$aviso"
+        }
+        val vacunaId = alarma.vacunaId
+        if (vacunaId != null) {
+            val vacuna = database.vacunaDao().getById(vacunaId) ?: return null
+            val proxima = vacuna.proximaDosis ?: return null
+            val paciente = database.pacienteDao().getById(vacuna.pacienteId) ?: return null
+            return "Vacuna de ${paciente.nombre}" to "Próxima dosis de ${vacuna.nombre}: ${Fechas.isoAVisible(proxima)}"
         }
         val horaMedicaId = alarma.horaMedicaId ?: return null
         val horaMedica = database.horaMedicaDao().getById(horaMedicaId) ?: return null
@@ -135,7 +142,7 @@ class RecordatorioReceiver : BroadcastReceiver() {
                 "Recordatorios",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notificaciones de medicamentos y horas médicas"
+                description = "Notificaciones de medicamentos, horas médicas y vacunas"
             }
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(canal)
