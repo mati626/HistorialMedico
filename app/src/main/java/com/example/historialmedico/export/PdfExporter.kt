@@ -14,6 +14,7 @@ import com.example.historialmedico.data.Medicamento
 import com.example.historialmedico.data.Paciente
 import com.example.historialmedico.data.PresionArterial
 import com.example.historialmedico.data.ReglasExamen
+import com.example.historialmedico.data.Vacuna
 import com.example.historialmedico.util.Fechas
 import java.io.File
 import java.io.FileOutputStream
@@ -29,7 +30,8 @@ object PdfExporter {
         medicamentos: List<Medicamento>,
         horasMedicas: List<HoraMedica>,
         examenes: List<Examen>,
-        presiones: List<PresionArterial>
+        presiones: List<PresionArterial>,
+        vacunas: List<Vacuna>
     ): Uri {
         val documento = PdfDocument()
         val paintTitulo = TextPaint().apply { textSize = 20f; isFakeBoldText = true }
@@ -181,6 +183,21 @@ object PdfExporter {
                             " ${presion.sistolica}/${presion.diastolica} mmHg$pulso",
                     paintTexto
                 )
+            }
+        }
+        seccion("Vacunas")
+        if (vacunas.isEmpty()) {
+            escribir("Sin vacunas registradas", paintTexto)
+        } else {
+            vacunas.forEach { vacuna ->
+                val lugar = vacuna.lugar?.let { " ($it)" }.orEmpty()
+                escribir(
+                    "- ${vacuna.nombre} - ${vacuna.dosis.etiqueta} - ${Fechas.isoAVisible(vacuna.fecha)}$lugar",
+                    paintTexto
+                )
+                vacuna.proximaDosis?.let {
+                    escribir("Próxima dosis: ${Fechas.isoAVisible(it)}", paintTexto, sangria = 12f)
+                }
             }
         }
         documento.finishPage(pagina)
