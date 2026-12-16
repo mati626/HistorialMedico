@@ -98,7 +98,8 @@ object Documentos {
         withContext(Dispatchers.IO) { carpeta(context).deleteRecursively() }
     }
 
-    private fun carpeta(context: Context) = File(context.filesDir, "documentos")
+    //el respaldo la copia completa y al restaurar la reemplaza
+    internal fun carpeta(context: Context) = File(context.filesDir, "documentos")
 
     //abre la imagen con la app del telefono o avisa si ya no esta
     fun abrir(context: Context, uriDocumento: String) {
