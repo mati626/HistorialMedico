@@ -26,6 +26,9 @@ val TextoSecundario = Color(0xFF4A5753)
 val BordeClaro = Color(0xFF7C8A86)
 val BordeSuaveClaro = Color(0xFFD5DDDA)
 val BarraVaciaClara = Color(0xFF3F8C85)
+//lineas del grafico de presion, azul y naranja se distinguen tambien con daltonismo
+val SerieAzulClara = Color(0xFF257DE0)
+val SerieNaranjaClara = Color(0xFFF47230)
 
 //tema oscuro
 val VerdeClaro = Color(0xFF7FD4C8)
@@ -37,6 +40,8 @@ val VerdeResumen = Color(0xFF134E48)
 val TextoResumen = Color(0xFFE3F4F1)
 val FechaResumen = Color(0xFFA9DED6)
 val BarraVaciaOscura = Color(0xFF2E6B64)
+val SerieAzulOscura = Color(0xFF338CED)
+val SerieNaranjaOscura = Color(0xFFE76624)
 val LavandaProfunda = Color(0xFF36305A)
 val LavandaTextoClaro = Color(0xFFD9D1F7)
 val AmbarProfundo = Color(0xFF4A3A12)
