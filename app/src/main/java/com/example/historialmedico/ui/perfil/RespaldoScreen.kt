@@ -36,16 +36,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.historialmedico.R
 import com.example.historialmedico.data.ReglasRespaldo
 import com.example.historialmedico.security.SalidaInterna
 import com.example.historialmedico.ui.historial.BarraVolver
 import com.example.historialmedico.ui.historial.BloqueDetalle
+import com.example.historialmedico.ui.theme.coloresExtra
 import com.example.historialmedico.util.Fechas
 import com.example.historialmedico.util.Respaldos
 import kotlinx.coroutines.NonCancellable
@@ -138,7 +141,12 @@ fun RespaldoScreen(modifier: Modifier = Modifier, onVolver: () -> Unit) {
             .imePadding()
             .padding(horizontal = 16.dp)
     ) {
-        BarraVolver(titulo = "Respaldo de datos", onVolver = { volver() })
+        BarraVolver(
+            titulo = "Respaldo de datos",
+            onVolver = { volver() },
+            icono = painterResource(R.drawable.ic_respaldo),
+            tono = MaterialTheme.coloresExtra.azul
+        )
         Column(
             modifier = Modifier
                 .weight(1f)

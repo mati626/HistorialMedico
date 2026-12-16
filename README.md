@@ -93,6 +93,7 @@ Este proyecto sigue el modelo GitFlow:
 - **feature/grafico-presion** - gráfico de las últimas mediciones de presión
 - **feature/calendario** - pestaña Calendario con el cumplimiento de cada día
 - **feature/respaldo-cifrado** - respaldo cifrado con contraseña para pasar los datos a otro teléfono
+- **feature/estilo-resto** - estilo de colores por sección en las pantallas de acceso, emergencia, Su cuenta y los avisos
 
 ## Como Correr el Proyecto
 
@@ -140,7 +141,7 @@ El APK queda en la carpeta `salida/`. Su firma de depuración es distinta a la d
   - Las de extremo a extremo borran los datos de la aplicacion en el dispositivo donde se ejecutan.
 
 ## En Desarrollo y Pendiente
-- **Estilo en el resto de las pantallas:** llevar el estilo actual (fuente Nunito y colores por sección) a las pantallas que todavía no lo tienen
+- Sin pendientes por ahora
 
 ## Licencia
 

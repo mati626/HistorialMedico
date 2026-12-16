@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -30,9 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.historialmedico.data.PerfilDao
+import com.example.historialmedico.ui.auth.EncabezadoAcceso
 import com.example.historialmedico.ui.components.AvisoPrivacidadScreen
 import com.example.historialmedico.util.ReglasTexto
 import com.example.historialmedico.util.ReglasTexto.CampoTexto
@@ -64,62 +67,68 @@ fun CrearPerfilScreen(perfilDao: PerfilDao, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            "Cree su perfil",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        //el mismo encabezado de Crear PIN, la pantalla anterior, asi se ve como un solo paso
+        EncabezadoAcceso(subtitulo = "Cree su perfil")
         Text(
             "Es el primer paso. El perfil identifica a quien usa este dispositivo.",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 12.dp, bottom = 24.dp)
         )
-        OutlinedTextField(
-            value = nombre,
-            onValueChange = { if (it.length <= CampoTexto.NOMBRE_PERSONA.maximo) nombre = it },
-            label = { Text("Su nombre") },
-            supportingText = { Text("${nombre.length}/${CampoTexto.NOMBRE_PERSONA.maximo}") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        //toda la fila se puede tocar y el lector de pantalla la lee como un interruptor con su texto
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .toggleable(
-                    value = registrarTitular,
-                    role = Role.Switch,
-                    onValueChange = { registrarTitular = it }
-                ),
-            verticalAlignment = Alignment.CenterVertically
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
-            //sin onCheckedChange: el toque lo recibe la fila entera
-            Switch(checked = registrarTitular, onCheckedChange = null)
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                "También quiero registrar mi propia salud",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Text(
-            "Si solo cuida a otras personas, desactívelo. Podrá agregar pacientes después.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp)
-        )
-        error?.let {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
+            Column(modifier = Modifier.padding(16.dp)) {
+                OutlinedTextField(
+                    value = nombre,
+                    onValueChange = { if (it.length <= CampoTexto.NOMBRE_PERSONA.maximo) nombre = it },
+                    label = { Text("Su nombre") },
+                    supportingText = { Text("${nombre.length}/${CampoTexto.NOMBRE_PERSONA.maximo}") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                //toda la fila se puede tocar y el lector de pantalla la lee como un interruptor con su texto
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = registrarTitular,
+                            role = Role.Switch,
+                            onValueChange = { registrarTitular = it }
+                        ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    //sin onCheckedChange: el toque lo recibe la fila entera
+                    Switch(checked = registrarTitular, onCheckedChange = null)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        "También quiero registrar mi propia salud",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Text(
+                    "Si solo cuida a otras personas, desactívelo. Podrá agregar pacientes después.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                )
+                error?.let {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
         }
         Spacer(modifier = Modifier.height(16.dp))
         //se muestra antes de guardar el primer dato

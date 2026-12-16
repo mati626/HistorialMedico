@@ -323,7 +323,9 @@ fun PacienteDetalleScreen(
                             detalleId != null -> null
                             else -> abierta.titulo
                         },
-                        onVolver = { siSaleSinGuardar(cambiosHistorial) { volver() } }
+                        onVolver = { siSaleSinGuardar(cambiosHistorial) { volver() } },
+                        icono = painterResource(abierta.icono),
+                        tono = tonoSeccion(abierta)
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         estados.SaveableStateProvider(abierta.name) {

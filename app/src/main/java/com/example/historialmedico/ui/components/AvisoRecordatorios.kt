@@ -1,9 +1,14 @@
 package com.example.historialmedico.ui.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,6 +29,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.historialmedico.alarms.AlarmScheduler
 import com.example.historialmedico.alarms.PermisosRecordatorios
+import com.example.historialmedico.ui.historial.IconoConFondo
+import com.example.historialmedico.ui.theme.Tono
 import kotlinx.coroutines.launch
 
 //solo aparece si falta algo para que los recordatorios lleguen a tiempo
@@ -45,29 +53,44 @@ fun AvisoRecordatorios(modifier: Modifier = Modifier) {
     }
     if (notificaciones && bateria) return
 
+    //tarjeta blanca como las demas, el icono en rojo suave dice que hay algo que revisar
     Card(
         modifier = modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text("Sus recordatorios podrían no llegar a tiempo", fontWeight = FontWeight.Bold)
-            if (!notificaciones) {
+        Row(modifier = Modifier.padding(16.dp)) {
+            IconoConFondo(
+                rememberVectorPainter(Icons.Filled.Notifications),
+                Tono(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer),
+                tamano = 40.dp
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Las notificaciones están desactivadas.",
-                    style = MaterialTheme.typography.bodySmall
+                    "Sus recordatorios podrían no llegar a tiempo",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold
                 )
-                TextButton(onClick = { PermisosRecordatorios.abrirAjustesNotificaciones(context) }) {
-                    Text("Activar notificaciones")
+                if (!notificaciones) {
+                    Text(
+                        "Las notificaciones están desactivadas.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = { PermisosRecordatorios.abrirAjustesNotificaciones(context) }) {
+                        Text("Activar notificaciones")
+                    }
                 }
-            }
-            if (!bateria) {
-                Text(
-                    "El ahorro de batería puede atrasarlos o retenerlos.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                TextButton(onClick = { PermisosRecordatorios.pedirBateriaSinRestriccion(context) }) {
-                    Text("Quitar la restricción")
+                if (!bateria) {
+                    Text(
+                        "El ahorro de batería puede atrasarlos o retenerlos.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = { PermisosRecordatorios.pedirBateriaSinRestriccion(context) }) {
+                        Text("Quitar la restricción")
+                    }
                 }
             }
         }
