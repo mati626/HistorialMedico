@@ -103,6 +103,8 @@ private fun ListaPresiones(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            //con una sola medicion no hay nada que unir, basta la tarjeta
+            if (mediciones != null && mediciones.size >= 2) GraficoPresion(mediciones)
             //el DAO las entrega de la mas nueva a la mas antigua
             mediciones?.forEach { medicion ->
                 TarjetaPresion(medicion, onClick = { onVerDetalle(medicion.id) })

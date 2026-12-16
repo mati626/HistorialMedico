@@ -94,7 +94,7 @@ private val ColoresOscuros = darkColorScheme(
 @Immutable
 data class Tono(val fondo: Color, val contenido: Color)
 
-//colores que Material no trae: uno por seccion y los del resumen de Hoy
+//colores que Material no trae: uno por seccion, los del resumen de Hoy y las lineas del grafico de presion
 @Immutable
 data class ColoresExtra(
     val verde: Tono,
@@ -105,7 +105,9 @@ data class ColoresExtra(
     val resumen: Tono,
     val fechaResumen: Color,
     val barraLlena: Color,
-    val barraVacia: Color
+    val barraVacia: Color,
+    val sistolica: Color,
+    val diastolica: Color
 )
 
 private val ExtraClaros = ColoresExtra(
@@ -117,7 +119,9 @@ private val ExtraClaros = ColoresExtra(
     resumen = Tono(VerdePrincipal, Color.White),
     fechaResumen = VerdeSuave,
     barraLlena = Color.White,
-    barraVacia = BarraVaciaClara
+    barraVacia = BarraVaciaClara,
+    sistolica = SerieAzulClara,
+    diastolica = SerieNaranjaClara
 )
 
 private val ExtraOscuros = ColoresExtra(
@@ -129,7 +133,9 @@ private val ExtraOscuros = ColoresExtra(
     resumen = Tono(VerdeResumen, TextoResumen),
     fechaResumen = FechaResumen,
     barraLlena = VerdeClaro,
-    barraVacia = BarraVaciaOscura
+    barraVacia = BarraVaciaOscura,
+    sistolica = SerieAzulOscura,
+    diastolica = SerieNaranjaOscura
 )
 
 private val LocalColoresExtra = staticCompositionLocalOf { ExtraClaros }
