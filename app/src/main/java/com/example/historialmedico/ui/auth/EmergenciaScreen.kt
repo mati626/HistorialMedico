@@ -40,9 +40,11 @@ import com.example.historialmedico.data.PacienteDao
 import com.example.historialmedico.data.PacienteEmergencia
 import com.example.historialmedico.data.ReglasEmergencia
 import com.example.historialmedico.data.ReglasPaciente
+import com.example.historialmedico.ui.historial.AvatarInicial
 import com.example.historialmedico.ui.historial.BarraVolver
 import com.example.historialmedico.ui.historial.NombreYDosis
 import com.example.historialmedico.ui.historial.rememberAhora
+import com.example.historialmedico.ui.historial.tonoPaciente
 import com.example.historialmedico.util.Fechas
 import com.example.historialmedico.util.OrdenAlfabetico
 
@@ -129,18 +131,23 @@ private fun TarjetaPacienteEmergencia(datos: PacienteEmergencia, hoy: String, on
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Column {
-                Text(
-                    paciente.nombre,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                paciente.fechaNacimiento?.let {
+            //el mismo cuadro con la inicial y el color que tiene en la lista de pacientes
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AvatarInicial(paciente.nombre, tonoPaciente(paciente.id))
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
                     Text(
-                        ReglasPaciente.textoEdad(it, hoy),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        paciente.nombre,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
+                    paciente.fechaNacimiento?.let {
+                        Text(
+                            ReglasPaciente.textoEdad(it, hoy),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
