@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
@@ -216,6 +217,12 @@ fun PacienteDetalleScreen(
                     label = { Text("Historial") }
                 )
                 NavigationBarItem(
+                    selected = pestana == Pestana.CALENDARIO,
+                    onClick = { pestana = Pestana.CALENDARIO },
+                    icon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
+                    label = { Text("Calendario") }
+                )
+                NavigationBarItem(
                     selected = pestana == Pestana.FICHA,
                     onClick = {
                         //igual que Historial, tocarlo de nuevo cierra el formulario
@@ -256,6 +263,11 @@ fun PacienteDetalleScreen(
                         vacunaDao,
                         tomasDelDiaDao
                     )
+                }
+
+                pestana == Pestana.CALENDARIO -> {
+                    EncabezadoPaciente(paciente, onCambiar = { salirDelPaciente() })
+                    PestanaCalendario(paciente, tomasDelDiaDao, horaMedicaDao, examenDao, vacunaDao)
                 }
 
                 pestana == Pestana.COMPARTIR -> {
@@ -1037,7 +1049,7 @@ private fun PestanaCompartir(
 }
 
 //pestaña de la barra inferior
-private enum class Pestana { HOY, HISTORIAL, FICHA, COMPARTIR }
+private enum class Pestana { HOY, HISTORIAL, CALENDARIO, FICHA, COMPARTIR }
 
 //cada tarjeta del historial abre una de estas listas
 private enum class Seccion(

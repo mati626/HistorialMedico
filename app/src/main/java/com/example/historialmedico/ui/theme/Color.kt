@@ -29,6 +29,11 @@ val BarraVaciaClara = Color(0xFF3F8C85)
 //lineas del grafico de presion, azul y naranja se distinguen tambien con daltonismo
 val SerieAzulClara = Color(0xFF257DE0)
 val SerieNaranjaClara = Color(0xFFF47230)
+//calendario: un solo tono, mas oscuro mientras mas tomas se marcaron
+val CalendarioPocas = Color(0xFF7FBFB6)
+val CalendarioMayoria = Color(0xFF4FA39A)
+val CalendarioTextoVerde = Color(0xFF0A2E2A)
+val CalendarioNinguna = Color(0xFFC2523F)
 
 //tema oscuro
 val VerdeClaro = Color(0xFF7FD4C8)
@@ -42,6 +47,9 @@ val FechaResumen = Color(0xFFA9DED6)
 val BarraVaciaOscura = Color(0xFF2E6B64)
 val SerieAzulOscura = Color(0xFF338CED)
 val SerieNaranjaOscura = Color(0xFFE76624)
+val CalendarioPocasOscuro = Color(0xFF2F6B64)
+val CalendarioTextoMayoria = Color(0xFF0A1F1C)
+val CalendarioNingunaOscuro = Color(0xFFFF8A75)
 val LavandaProfunda = Color(0xFF36305A)
 val LavandaTextoClaro = Color(0xFFD9D1F7)
 val AmbarProfundo = Color(0xFF4A3A12)

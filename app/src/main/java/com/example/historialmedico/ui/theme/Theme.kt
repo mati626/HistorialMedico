@@ -94,7 +94,17 @@ private val ColoresOscuros = darkColorScheme(
 @Immutable
 data class Tono(val fondo: Color, val contenido: Color)
 
-//colores que Material no trae: uno por seccion, los del resumen de Hoy y las lineas del grafico de presion
+//dias del calendario segun las tomas marcadas, el borde de ninguna va sobre la superficie
+@Immutable
+data class ColoresCalendario(
+    val todas: Tono,
+    val mayoria: Tono,
+    val pocas: Tono,
+    val sinDatos: Tono,
+    val ninguna: Color
+)
+
+//colores que Material no trae: uno por seccion, los del resumen de Hoy, las lineas del grafico de presion y los del calendario
 @Immutable
 data class ColoresExtra(
     val verde: Tono,
@@ -107,7 +117,8 @@ data class ColoresExtra(
     val barraLlena: Color,
     val barraVacia: Color,
     val sistolica: Color,
-    val diastolica: Color
+    val diastolica: Color,
+    val calendario: ColoresCalendario
 )
 
 private val ExtraClaros = ColoresExtra(
@@ -121,7 +132,14 @@ private val ExtraClaros = ColoresExtra(
     barraLlena = Color.White,
     barraVacia = BarraVaciaClara,
     sistolica = SerieAzulClara,
-    diastolica = SerieNaranjaClara
+    diastolica = SerieNaranjaClara,
+    calendario = ColoresCalendario(
+        todas = Tono(VerdePrincipal, Color.White),
+        mayoria = Tono(CalendarioMayoria, CalendarioTextoVerde),
+        pocas = Tono(CalendarioPocas, CalendarioTextoVerde),
+        sinDatos = Tono(SuperficieGris, TextoSecundario),
+        ninguna = CalendarioNinguna
+    )
 )
 
 private val ExtraOscuros = ColoresExtra(
@@ -135,7 +153,14 @@ private val ExtraOscuros = ColoresExtra(
     barraLlena = VerdeClaro,
     barraVacia = BarraVaciaOscura,
     sistolica = SerieAzulOscura,
-    diastolica = SerieNaranjaOscura
+    diastolica = SerieNaranjaOscura,
+    calendario = ColoresCalendario(
+        todas = Tono(VerdeClaro, VerdeSobreClaro),
+        mayoria = Tono(CalendarioMayoria, CalendarioTextoMayoria),
+        pocas = Tono(CalendarioPocasOscuro, TextoResumen),
+        sinDatos = Tono(SuperficieOscuraMaxima, TextoSecundarioOscuro),
+        ninguna = CalendarioNingunaOscuro
+    )
 )
 
 private val LocalColoresExtra = staticCompositionLocalOf { ExtraClaros }
