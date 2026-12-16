@@ -42,7 +42,7 @@ class RecordatorioReceiver : BroadcastReceiver() {
                     return@launch
                 }
                 val texto = textoNotificacion(database, alarma) ?: return@launch
-                val mostrada = mostrarNotificacion(context, alarmaId, texto.first, texto.second)
+                val mostrada = mostrarNotificacion(context, alarmaId, texto.first, texto.second, accionTomada(context, alarma))
                 if (alarma.hora != null) {
                     AlarmScheduler.programar(context, alarma)
                 } else if (mostrada) {
@@ -61,6 +61,14 @@ class RecordatorioReceiver : BroadcastReceiver() {
         val medicamento = database.medicamentoDao().getById(medicamentoId) ?: return
         val fecha = Fechas.fechaDeLaToma(hora, System.currentTimeMillis())
         database.tomasDelDiaDao().actualizar(medicamento.pacienteId, fecha)
+    }
+
+    //solo las tomas de medicamento llevan el boton, con el dia al que pertenece la toma
+    private fun accionTomada(context: Context, alarma: Alarma): NotificationCompat.Action? {
+        if (alarma.medicamentoId == null) return null
+        val hora = alarma.hora ?: return null
+        val fecha = Fechas.fechaDeLaToma(hora, System.currentTimeMillis())
+        return TomadaReceiver.accion(context, alarma.id, fecha, hora)
     }
 
     //solo las alarmas de medicamento tienen toma, las de hora medica y vacuna siempre avisan
@@ -105,7 +113,13 @@ class RecordatorioReceiver : BroadcastReceiver() {
         return "${ReglasPastillas.textoRestantes(cantidad, dias)}. Reponga pronto"
     }
 
-    private fun mostrarNotificacion(context: Context, alarmaId: Long, titulo: String, mensaje: String): Boolean {
+    private fun mostrarNotificacion(
+        context: Context,
+        alarmaId: Long,
+        titulo: String,
+        mensaje: String,
+        accion: NotificationCompat.Action?
+    ): Boolean {
         val permisoConcedido = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!permisoConcedido) return false
@@ -139,9 +153,9 @@ class RecordatorioReceiver : BroadcastReceiver() {
             .setContentIntent(contentPendingIntent)
             .setAutoCancel(true)
             .setPublicVersion(versionPublica)
-            .build()
+        accion?.let { notificacion.addAction(it) }
 
-        NotificationManagerCompat.from(context).notify(alarmaId.toInt(), notificacion)
+        NotificationManagerCompat.from(context).notify(alarmaId.toInt(), notificacion.build())
         return true
     }
 
