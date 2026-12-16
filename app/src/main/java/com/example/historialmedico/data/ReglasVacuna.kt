@@ -26,14 +26,18 @@ object ReglasVacuna {
             "Ya registró esta vacuna en esa fecha"
         else null
 
-    //la proxima dosis mas cercana que falta: no pasada y sin otra del mismo nombre puesta despues
-    fun proxima(vacunas: List<Vacuna>, hoy: String): Vacuna? =
+    //las proximas dosis que faltan: no pasadas y sin otra del mismo nombre puesta despues
+    fun pendientes(vacunas: List<Vacuna>, hoy: String): List<Vacuna> =
         vacunas.filter { vacuna ->
             val proxima = vacuna.proximaDosis
             proxima != null && proxima >= hoy && vacunas.none { otra ->
                 otra.id != vacuna.id && mismoNombre(otra.nombre, vacuna.nombre) && otra.fecha > vacuna.fecha
             }
-        }.minByOrNull { it.proximaDosis.orEmpty() }
+        }
+
+    //la mas cercana de las pendientes, la que muestra Hoy
+    fun proxima(vacunas: List<Vacuna>, hoy: String): Vacuna? =
+        pendientes(vacunas, hoy).minByOrNull { it.proximaDosis.orEmpty() }
 
     //momento del aviso: a las 9:00, diasAntes dias antes de la proxima dosis
     fun recordatorio(proximaDosis: String, diasAntes: Int): Long? {

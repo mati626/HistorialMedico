@@ -42,6 +42,16 @@ object Fechas{
             .replaceFirstChar { it.titlecase(espanol) }
     }
 
+    //"2026-12" -> "Diciembre 2026"
+    fun mesVisible(mes: String): String {
+        val millis = isoAUtcMillis("$mes-01") ?: return mes
+        val espanol = Locale.forLanguageTag("es-CL")
+        return SimpleDateFormat("MMMM yyyy", espanol)
+            .apply { timeZone = ZONA_UTC }
+            .format(Date(millis))
+            .replaceFirstChar { it.titlecase(espanol) }
+    }
+
     //union de dia elegido con hora y minutos locales
     fun combinar(utcMillisFecha: Long,hora: Int,minuto: Int): Long{
         val dia= Calendar.getInstance(ZONA_UTC).apply { timeInMillis=utcMillisFecha }
