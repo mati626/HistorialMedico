@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -80,10 +81,12 @@ import com.example.historialmedico.data.MedicamentoDao
 import com.example.historialmedico.data.Paciente
 import com.example.historialmedico.data.PresionArterial
 import com.example.historialmedico.data.PresionArterialDao
+import com.example.historialmedico.data.ReglasAsistencia
 import com.example.historialmedico.data.ReglasPaciente
 import com.example.historialmedico.data.ReglasPastillas
 import com.example.historialmedico.data.ReglasVacuna
 import com.example.historialmedico.data.Vacuna
+import com.example.historialmedico.data.TomasDelDiaDao
 import com.example.historialmedico.data.VacunaDao
 import com.example.historialmedico.export.PdfExporter
 import com.example.historialmedico.security.SalidaInterna
@@ -108,6 +111,7 @@ fun PacienteDetalleScreen(
     controlTomaDao: ControlTomaDao,
     presionArterialDao: PresionArterialDao,
     vacunaDao: VacunaDao,
+    tomasDelDiaDao: TomasDelDiaDao,
     onGuardarPaciente: (Paciente) -> Unit,
     onEliminarPaciente: () -> Unit,
     onMostrarEmergencia: (Boolean) -> Unit,
@@ -249,7 +253,8 @@ fun PacienteDetalleScreen(
                         controlTomaDao,
                         horaMedicaDao,
                         examenDao,
-                        vacunaDao
+                        vacunaDao,
+                        tomasDelDiaDao
                     )
                 }
 
@@ -574,7 +579,8 @@ private fun PestanaHoy(
     controlTomaDao: ControlTomaDao,
     horaMedicaDao: HoraMedicaDao,
     examenDao: ExamenDao,
-    vacunaDao: VacunaDao
+    vacunaDao: VacunaDao,
+    tomasDelDiaDao: TomasDelDiaDao
 ) {
     val ahora = rememberAhora()
     val hoy = Fechas.millisAIso(ahora)
@@ -600,6 +606,18 @@ private fun PestanaHoy(
     val proxima = proximaHora(horasMedicas, ahora)
     val examen = proximoExamen(examenes, hoy)
     val vacuna = ReglasVacuna.proxima(vacunas, hoy)
+    val porResponder = ReglasAsistencia.porResponder(horasMedicas, ahora)
+
+    //cada cambio en las tomas de hoy queda guardado para el calendario
+    LaunchedEffect(paciente.id, hoy, tomasDeHoy) {
+        if (tomasDeHoy != null) tomasDelDiaDao.actualizar(paciente.id, hoy)
+    }
+
+    fun responder(horaMedica: HoraMedica, asistio: Boolean) {
+        scope.launch {
+            withContext(NonCancellable) { horaMedicaDao.setAsistio(horaMedica.id, asistio) }
+        }
+    }
 
     fun marcar(toma: TomaDeHoy, tomada: Boolean) {
         //si el recordatorio ya llego, ya no hace falta que siga en la barra
@@ -620,6 +638,10 @@ private fun PestanaHoy(
     ) {
         //espera a Room, asi no dice "No hay tomas" por un instante
         if (tomasDeHoy != null) ResumenHoy(hoy, tomasDeHoy)
+        //arriba de las tomas, asi se responde antes de que la consulta salga de la semana
+        porResponder?.let { consulta ->
+            TarjetaAsistencia(consulta, onResponder = { responder(consulta, it) })
+        }
         //el mismo aviso de pacientes, aqui se ve todos los dias
         if (hayRecordatorios) AvisoRecordatorios()
         tomasDeHoy?.forEach { toma ->
@@ -793,6 +815,39 @@ private fun TomaHecha(toma: TomaDeHoy, onDesmarcar: () -> Unit) {
             }
             //por si se marco sin querer
             TextButton(onClick = onDesmarcar) { Text("Desmarcar") }
+        }
+    }
+}
+
+//pregunta si fue a una consulta que ya paso, la respuesta se ve en el calendario
+@Composable
+private fun TarjetaAsistencia(consulta: HoraMedica, onResponder: (Boolean) -> Unit) {
+    val tono = MaterialTheme.coloresExtra.lavanda
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconoConFondo(painterResource(R.drawable.ic_hora_medica), tono)
+                Spacer(Modifier.width(14.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "¿Fue a esta consulta?",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tono.contenido
+                    )
+                    Text(consulta.especialidad, style = MaterialTheme.typography.titleMedium)
+                    Text(Fechas.fechaHoraVisible(consulta.fechaHora), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            BotonesAsistencia(onResponder)
         }
     }
 }

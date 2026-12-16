@@ -2,22 +2,26 @@ package com.example.historialmedico.ui.historial
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.historialmedico.data.Alarma
 import com.example.historialmedico.data.HoraMedica
+import com.example.historialmedico.data.ReglasAsistencia
 import com.example.historialmedico.util.Fechas
 
 //android puede atrasar hasta una hora un recordatorio que no es exacto
@@ -29,7 +33,9 @@ fun HoraMedicaDetalle(
     horaMedica: HoraMedica,
     alarma: Alarma?,
     onEditar: () -> Unit,
-    onEliminar: () -> Unit
+    onEliminar: () -> Unit,
+    //null = quitar la respuesta para elegir otra
+    onAsistencia: (Boolean?) -> Unit
 ) {
     val ahora = rememberAhora()
     var confirmarEliminar by rememberSaveable { mutableStateOf(false) }
@@ -54,6 +60,28 @@ fun HoraMedicaDetalle(
         }
         BloqueDetalle("Lugar") {
             Text(horaMedica.lugar, style = MaterialTheme.typography.bodyLarge)
+        }
+        if (ReglasAsistencia.sePuedeResponder(horaMedica, ahora)) {
+            BloqueDetalle("Asistencia") {
+                val asistio = horaMedica.asistio
+                if (asistio == null) {
+                    Text(
+                        "¿Fue a esta consulta?",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    BotonesAsistencia(onResponder = onAsistencia)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            ReglasAsistencia.texto(asistio),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { onAsistencia(null) }) { Text("Cambiar") }
+                    }
+                }
+            }
         }
         BloqueDetalle("Recordatorio") {
             Text(textoRecordatorio(alarma, ahora), style = MaterialTheme.typography.bodyLarge)

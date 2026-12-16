@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.historialmedico.data.Examen
 import com.example.historialmedico.data.HoraMedica
 import com.example.historialmedico.data.Paciente
+import com.example.historialmedico.data.ReglasAsistencia
 import com.example.historialmedico.data.ReglasExamen
 import com.example.historialmedico.ui.components.SelectorFechaHoraDialog
 import com.example.historialmedico.util.Fechas
@@ -107,7 +108,9 @@ fun HoraMedicaFormulario(
                 pacienteId = paciente.id,
                 especialidad = ReglasTexto.normalizar(especialidad),
                 fechaHora = fechaHoraElegida,
-                lugar = ReglasTexto.normalizar(lugar)
+                lugar = ReglasTexto.normalizar(lugar),
+                //el formulario no la muestra, se conserva salvo que la consulta pase al futuro
+                asistio = ReglasAsistencia.alGuardar(fechaHoraElegida, inicial?.asistio, ahora)
             ),
             recordatorio
         )

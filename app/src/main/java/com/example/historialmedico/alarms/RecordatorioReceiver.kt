@@ -34,6 +34,7 @@ class RecordatorioReceiver : BroadcastReceiver() {
                 val database = AppDataBase.getInstance(context)
                 val alarma = database.alarmaDao().getById(alarmaId)
                 if (alarma == null || !alarma.activo) return@launch
+                registrarDia(database, alarma)
 
                 if (tomaYaMarcada(database, alarma)) {
                     //la marcaron en Hoy antes de su hora: hoy no se avisa, pero queda para mañana
@@ -51,6 +52,15 @@ class RecordatorioReceiver : BroadcastReceiver() {
                 pendingResult.finish()
             }
         }
+    }
+
+    //deja el dia en el calendario aunque ese dia no se abra la app
+    private suspend fun registrarDia(database: AppDataBase, alarma: Alarma) {
+        val medicamentoId = alarma.medicamentoId ?: return
+        val hora = alarma.hora ?: return
+        val medicamento = database.medicamentoDao().getById(medicamentoId) ?: return
+        val fecha = Fechas.fechaDeLaToma(hora, System.currentTimeMillis())
+        database.tomasDelDiaDao().actualizar(medicamento.pacienteId, fecha)
     }
 
     //solo las alarmas de medicamento tienen toma, las de hora medica y vacuna siempre avisan

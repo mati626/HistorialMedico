@@ -286,6 +286,25 @@ internal fun BarraVolver(titulo: String?, onVolver: () -> Unit) {
     }
 }
 
+//respuesta a si fue a una hora medica, en Hoy y en su detalle
+@Composable
+internal fun BotonesAsistencia(onResponder: (Boolean) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Button(
+            onClick = { onResponder(true) },
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+        ) { Text("Sí, fui") }
+        OutlinedButton(
+            onClick = { onResponder(false) },
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+        ) { Text("No fui") }
+    }
+}
+
 //nombre arriba y dosis abajo, asi un nombre largo como Amoxicilina + Acido clavulanico no corta la dosis
 @Composable
 internal fun NombreYDosis(medicamento: Medicamento, estiloNombre: TextStyle) {

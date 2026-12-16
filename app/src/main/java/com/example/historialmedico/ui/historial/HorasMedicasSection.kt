@@ -22,6 +22,7 @@ import com.example.historialmedico.data.AlarmaDao
 import com.example.historialmedico.data.HoraMedica
 import com.example.historialmedico.data.HoraMedicaDao
 import com.example.historialmedico.data.Paciente
+import com.example.historialmedico.data.ReglasAsistencia
 import com.example.historialmedico.util.Fechas
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -106,6 +107,11 @@ fun HorasMedicasSection(
                     horaMedica = horaMedica,
                     alarma = alarma,
                     onEditar = onEditar,
+                    onAsistencia = { asistio ->
+                        scope.launch {
+                            withContext(NonCancellable) { dao.setAsistio(horaMedica.id, asistio) }
+                        }
+                    },
                     onEliminar = {
                         alarmasDeLaHora.forEach { AlarmScheduler.cancelar(appContext, it.id) }
                         scope.launch {
@@ -151,7 +157,7 @@ private fun ListaHorasMedicas(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 proximas.forEach { hora ->
-                    TarjetaHoraMedica(hora, onClick = { onVerDetalle(hora.id) })
+                    TarjetaHoraMedica(hora, mostrarAsistencia = false, onClick = { onVerDetalle(hora.id) })
                 }
             }
             if (anteriores.isNotEmpty()) {
@@ -161,7 +167,7 @@ private fun ListaHorasMedicas(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 anteriores.asReversed().forEach { hora ->
-                    TarjetaHoraMedica(hora, onClick = { onVerDetalle(hora.id) })
+                    TarjetaHoraMedica(hora, mostrarAsistencia = true, onClick = { onVerDetalle(hora.id) })
                 }
             }
         }
@@ -174,7 +180,7 @@ private fun ListaHorasMedicas(
 }
 
 @Composable
-private fun TarjetaHoraMedica(horaMedica: HoraMedica, onClick: () -> Unit) {
+private fun TarjetaHoraMedica(horaMedica: HoraMedica, mostrarAsistencia: Boolean, onClick: () -> Unit) {
     TarjetaLista(onClick) {
         Text(
             horaMedica.especialidad,
@@ -191,5 +197,13 @@ private fun TarjetaHoraMedica(horaMedica: HoraMedica, onClick: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (mostrarAsistencia) {
+            Text(
+                ReglasAsistencia.texto(horaMedica.asistio),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
