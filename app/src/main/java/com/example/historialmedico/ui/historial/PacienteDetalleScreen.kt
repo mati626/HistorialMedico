@@ -82,6 +82,9 @@ import com.example.historialmedico.data.PresionArterial
 import com.example.historialmedico.data.PresionArterialDao
 import com.example.historialmedico.data.ReglasPaciente
 import com.example.historialmedico.data.ReglasPastillas
+import com.example.historialmedico.data.ReglasVacuna
+import com.example.historialmedico.data.Vacuna
+import com.example.historialmedico.data.VacunaDao
 import com.example.historialmedico.export.PdfExporter
 import com.example.historialmedico.security.SalidaInterna
 import com.example.historialmedico.ui.theme.Tono
@@ -104,6 +107,7 @@ fun PacienteDetalleScreen(
     alarmaDao: AlarmaDao,
     controlTomaDao: ControlTomaDao,
     presionArterialDao: PresionArterialDao,
+    vacunaDao: VacunaDao,
     onGuardarPaciente: (Paciente) -> Unit,
     onEliminarPaciente: () -> Unit,
     onMostrarEmergencia: (Boolean) -> Unit,
@@ -244,7 +248,8 @@ fun PacienteDetalleScreen(
                         alarmaDao,
                         controlTomaDao,
                         horaMedicaDao,
-                        examenDao
+                        examenDao,
+                        vacunaDao
                     )
                 }
 
@@ -255,7 +260,8 @@ fun PacienteDetalleScreen(
                         medicamentoDao,
                         horaMedicaDao,
                         examenDao,
-                        presionArterialDao
+                        presionArterialDao,
+                        vacunaDao
                     )
                 }
 
@@ -357,6 +363,19 @@ fun PacienteDetalleScreen(
                                         onEditar = { editando = true },
                                         onVolver = { volver() }
                                     )
+
+                                    Seccion.VACUNAS -> VacunasSection(
+                                        dao = vacunaDao,
+                                        alarmaDao = alarmaDao,
+                                        paciente = paciente,
+                                        detalleId = detalleId,
+                                        agregando = agregando,
+                                        editando = editando,
+                                        onVerDetalle = { detalleId = it },
+                                        onAgregar = { agregando = true },
+                                        onEditar = { editando = true },
+                                        onVolver = { volver() }
+                                    )
                                 }
                             }
                         }
@@ -371,6 +390,7 @@ fun PacienteDetalleScreen(
                         horaMedicaDao,
                         examenDao,
                         presionArterialDao,
+                        vacunaDao,
                         onAbrir = { abrir(it) }
                     )
                 }
@@ -412,6 +432,7 @@ private fun TarjetasHistorial(
     horaMedicaDao: HoraMedicaDao,
     examenDao: ExamenDao,
     presionArterialDao: PresionArterialDao,
+    vacunaDao: VacunaDao,
     onAbrir: (Seccion) -> Unit
 ) {
     val ahora = rememberAhora()
@@ -424,6 +445,8 @@ private fun TarjetasHistorial(
         .collectAsState(initial = null).value
     val presiones = remember(paciente.id) { presionArterialDao.getByPaciente(paciente.id) }
         .collectAsState(initial = null).value
+    val vacunas = remember(paciente.id) { vacunaDao.getByPaciente(paciente.id) }
+        .collectAsState(initial = null).value
 
     Column(
         modifier = Modifier
@@ -432,7 +455,7 @@ private fun TarjetasHistorial(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Historial", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        //4 tarjetas en 2 filas de 2
+        //tarjetas de a 2 por fila
         Seccion.entries.chunked(2).forEach { fila ->
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min),
@@ -446,6 +469,7 @@ private fun TarjetasHistorial(
 
                         Seccion.EXAMENES -> examenes?.let { resumenExamenes(it) }
                         Seccion.PRESION -> presiones?.let { resumenPresion(it) }
+                        Seccion.VACUNAS -> vacunas?.let { resumenVacunas(it, Fechas.millisAIso(ahora)) }
                     }
                     Card(
                         onClick = { onAbrir(s) },
@@ -478,6 +502,8 @@ private fun TarjetasHistorial(
                         }
                     }
                 }
+                //si la fila queda con una sola, ocupa media fila como las demas
+                if (fila.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -505,6 +531,16 @@ private fun resumenExamenes(examenes: List<Examen>): String {
         pendientes == 0 -> "Todos realizados"
         pendientes == 1 -> "1 pendiente"
         else -> "$pendientes pendientes"
+    }
+}
+
+private fun resumenVacunas(vacunas: List<Vacuna>, hoy: String): String {
+    val proxima = ReglasVacuna.proxima(vacunas, hoy)?.proximaDosis
+    return when {
+        vacunas.isEmpty() -> "Ninguna todavía"
+        proxima != null -> "Próxima dosis: ${Fechas.isoAVisible(proxima)}"
+        vacunas.size == 1 -> "1 registrada"
+        else -> "${vacunas.size} registradas"
     }
 }
 
@@ -537,7 +573,8 @@ private fun PestanaHoy(
     alarmaDao: AlarmaDao,
     controlTomaDao: ControlTomaDao,
     horaMedicaDao: HoraMedicaDao,
-    examenDao: ExamenDao
+    examenDao: ExamenDao,
+    vacunaDao: VacunaDao
 ) {
     val ahora = rememberAhora()
     val hoy = Fechas.millisAIso(ahora)
@@ -552,6 +589,8 @@ private fun PestanaHoy(
         .collectAsState(initial = emptyList())
     val examenes by remember(paciente.id) { examenDao.getByPaciente(paciente.id) }
         .collectAsState(initial = emptyList())
+    val vacunas by remember(paciente.id) { vacunaDao.getByPaciente(paciente.id) }
+        .collectAsState(initial = emptyList())
     val hayRecordatorios by remember { alarmaDao.hayActivas() }.collectAsState(initial = false)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -560,6 +599,7 @@ private fun PestanaHoy(
         calcularTomasDeHoy(medicamentos, alarmas, controles) else null
     val proxima = proximaHora(horasMedicas, ahora)
     val examen = proximoExamen(examenes, hoy)
+    val vacuna = ReglasVacuna.proxima(vacunas, hoy)
 
     fun marcar(toma: TomaDeHoy, tomada: Boolean) {
         //si el recordatorio ya llego, ya no hace falta que siga en la barra
@@ -607,6 +647,16 @@ private fun PestanaHoy(
                 fecha = Fechas.isoAVisible(examen.fecha),
                 icono = R.drawable.ic_examen,
                 tono = MaterialTheme.coloresExtra.ambar
+            )
+        }
+        //proxima solo devuelve vacunas con proxima dosis
+        vacuna?.proximaDosis?.let {
+            TarjetaProximo(
+                etiqueta = "Próxima vacuna",
+                nombre = vacuna.nombre,
+                fecha = Fechas.isoAVisible(it),
+                icono = R.drawable.ic_vacuna,
+                tono = MaterialTheme.coloresExtra.rosa
             )
         }
     }
@@ -836,6 +886,7 @@ private fun tonoSeccion(seccion: Seccion): Tono = when (seccion) {
     Seccion.HORAS_MEDICAS -> MaterialTheme.coloresExtra.lavanda
     Seccion.EXAMENES -> MaterialTheme.coloresExtra.ambar
     Seccion.PRESION -> MaterialTheme.coloresExtra.azul
+    Seccion.VACUNAS -> MaterialTheme.coloresExtra.rosa
 }
 
 @Composable
@@ -844,7 +895,8 @@ private fun PestanaCompartir(
     medicamentoDao: MedicamentoDao,
     horaMedicaDao: HoraMedicaDao,
     examenDao: ExamenDao,
-    presionArterialDao: PresionArterialDao
+    presionArterialDao: PresionArterialDao,
+    vacunaDao: VacunaDao
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -869,7 +921,7 @@ private fun PestanaCompartir(
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    "Incluye la ficha del paciente, medicamentos, horas médicas, exámenes, presión y documentos escaneados.",
+                    "Incluye la ficha del paciente, medicamentos, horas médicas, exámenes, presión, vacunas y documentos escaneados.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -886,13 +938,15 @@ private fun PestanaCompartir(
                             val examenes = examenDao.getByPaciente(paciente.id).first()
                             val presiones =
                                 presionArterialDao.getByPaciente(paciente.id).first()
+                            val vacunas = vacunaDao.getByPaciente(paciente.id).first()
                             PdfExporter.generarPdf(
                                 context,
                                 paciente,
                                 medicamentos,
                                 horasMedicas,
                                 examenes,
-                                presiones
+                                presiones,
+                                vacunas
                             )
                         }
                     } catch (e: IOException) {
@@ -950,5 +1004,6 @@ private enum class Seccion(
         R.drawable.ic_hora_medica
     ),
     EXAMENES("Exámenes", "Agregar examen", "Editar examen", R.drawable.ic_examen),
-    PRESION("Presión", "Agregar medición", "Editar medición", R.drawable.ic_presion)
+    PRESION("Presión", "Agregar medición", "Editar medición", R.drawable.ic_presion),
+    VACUNAS("Vacunas", "Agregar vacuna", "Editar vacuna", R.drawable.ic_vacuna)
 }

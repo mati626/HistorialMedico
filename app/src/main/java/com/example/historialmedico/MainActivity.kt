@@ -145,6 +145,7 @@ class MainActivity : FragmentActivity() {
                                 alarmaDao = database.alarmaDao(),
                                 presionArterialDao = database.presionArterialDao(),
                                 controlTomaDao = database.controlTomaDao(),
+                                vacunaDao = database.vacunaDao(),
                                 pinManager = pinManager,
                                 onBorrarTodo = { sesion.borrarTodo(applicationContext, database, pinManager) },
                             )

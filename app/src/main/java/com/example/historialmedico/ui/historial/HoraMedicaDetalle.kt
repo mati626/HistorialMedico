@@ -79,8 +79,8 @@ fun HoraMedicaDetalle(
     }
 }
 
-//el recordatorio de una hora medica suena una sola vez y despues queda inactivo
-private fun textoRecordatorio(alarma: Alarma?, ahora: Long): String {
+//el recordatorio de una hora medica o de una vacuna suena una sola vez y despues queda inactivo
+internal fun textoRecordatorio(alarma: Alarma?, ahora: Long): String {
     if (alarma == null) return "Sin recordatorio"
     val momento = alarma.fechaHoraMillis ?: return "Sin recordatorio"
     return when {

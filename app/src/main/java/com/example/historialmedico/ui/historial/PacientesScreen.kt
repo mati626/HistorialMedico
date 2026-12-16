@@ -58,6 +58,7 @@ import com.example.historialmedico.data.PacienteDao
 import com.example.historialmedico.data.Perfil
 import com.example.historialmedico.data.PerfilDao
 import com.example.historialmedico.data.PresionArterialDao
+import com.example.historialmedico.data.VacunaDao
 import com.example.historialmedico.data.ReglasPaciente
 import com.example.historialmedico.security.PinManager
 import com.example.historialmedico.ui.auth.BorrarDatosScreen
@@ -83,6 +84,7 @@ fun PacientesScreen(
     alarmaDao: AlarmaDao,
     controlTomaDao: ControlTomaDao,
     presionArterialDao: PresionArterialDao,
+    vacunaDao: VacunaDao,
     pinManager: PinManager,
     onBorrarTodo: () -> Unit,
     modifier: Modifier = Modifier,
@@ -129,6 +131,7 @@ fun PacientesScreen(
                     examenDao = examenDao,
                     alarmaDao = alarmaDao,
                     presionArterialDao = presionArterialDao,
+                    vacunaDao = vacunaDao,
                     onGuardarPaciente = { editado ->
                         scope.launch { withContext(NonCancellable) { pacienteDao.update(editado) } }
                     },
