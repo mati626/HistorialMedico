@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,12 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.historialmedico.security.PinManager
 import com.example.historialmedico.security.ReglasIntentos
 import com.example.historialmedico.security.ReglasPin
 import com.example.historialmedico.ui.historial.BarraVolver
+import com.example.historialmedico.ui.theme.coloresExtra
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -87,7 +91,12 @@ fun CambiarPinScreen(
             .imePadding()
             .padding(horizontal = 16.dp)
     ) {
-        BarraVolver(titulo = "Cambiar PIN", onVolver = { volver() })
+        BarraVolver(
+            titulo = "Cambiar PIN",
+            onVolver = { volver() },
+            icono = rememberVectorPainter(Icons.Filled.Lock),
+            tono = MaterialTheme.coloresExtra.verde
+        )
         Column(
             modifier = Modifier
                 .weight(1f)

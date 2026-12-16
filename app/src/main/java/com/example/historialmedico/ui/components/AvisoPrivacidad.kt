@@ -7,13 +7,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import com.example.historialmedico.ui.historial.BarraVolver
 import com.example.historialmedico.ui.historial.BloqueDetalle
+import com.example.historialmedico.ui.theme.coloresExtra
 
 //cada punto es un titulo y su texto, en el orden en que se muestran
 private val puntosPrivacidad = listOf(
@@ -36,7 +40,12 @@ fun AvisoPrivacidadScreen(onVolver: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        BarraVolver(titulo = "Aviso de privacidad", onVolver = onVolver)
+        BarraVolver(
+            titulo = "Aviso de privacidad",
+            onVolver = onVolver,
+            icono = rememberVectorPainter(Icons.Filled.Info),
+            tono = MaterialTheme.coloresExtra.lavanda
+        )
         Column(
             modifier = Modifier
                 .weight(1f)
