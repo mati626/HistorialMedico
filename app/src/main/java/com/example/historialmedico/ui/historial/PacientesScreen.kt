@@ -42,11 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.historialmedico.R
 import com.example.historialmedico.alarms.AlarmScheduler
 import com.example.historialmedico.data.AlarmaDao
 import com.example.historialmedico.data.ControlTomaDao
@@ -67,6 +69,7 @@ import com.example.historialmedico.ui.auth.CambiarPinScreen
 import com.example.historialmedico.ui.components.AvisoPrivacidadScreen
 import com.example.historialmedico.ui.components.AvisoRecordatorios
 import com.example.historialmedico.ui.perfil.CrearPerfilScreen
+import com.example.historialmedico.ui.perfil.RespaldoScreen
 import com.example.historialmedico.ui.theme.Tono
 import com.example.historialmedico.ui.theme.coloresExtra
 import com.example.historialmedico.util.Documentos
@@ -96,6 +99,8 @@ fun PacientesScreen(
     var pacienteId by rememberSaveable { mutableStateOf<Long?>(null) }
     //true mientras se llena el formulario de un paciente nuevo
     var agregando by rememberSaveable { mutableStateOf(false) }
+    //aqui y no en la lista: si el respaldo trae otro perfil la lista se recarga y la pantalla no debe cerrarse a la mitad
+    var respaldando by rememberSaveable { mutableStateOf(false) }
     //sigue vivo al salir del paciente, asi guardar o eliminar no se corta a la mitad
     val scope = rememberCoroutineScope()
     val appContext = LocalContext.current.applicationContext
@@ -108,6 +113,10 @@ fun PacientesScreen(
     }
 
     val perfilActual = perfil
+    if (respaldando && perfilActual != null) {
+        RespaldoScreen(modifier = modifier.safeDrawingPadding(), onVolver = { respaldando = false })
+        return
+    }
     when {
         cargando -> Box(modifier = modifier.fillMaxSize())
         perfilActual == null -> CrearPerfilScreen(
@@ -184,6 +193,7 @@ fun PacientesScreen(
                     alarmaDao = alarmaDao,
                     pinManager = pinManager,
                     onBorrarTodo = onBorrarTodo,
+                    onRespaldo = { respaldando = true },
                     modifier = modifier.safeDrawingPadding(),
                     onPacienteClick = { pacienteId = it.id },
                     onAgregar = { agregando = true }
@@ -200,6 +210,7 @@ private fun ListaPacientesScreen(
     alarmaDao: AlarmaDao,
     pinManager: PinManager,
     onBorrarTodo: () -> Unit,
+    onRespaldo: () -> Unit,
     modifier: Modifier = Modifier,
     onPacienteClick: (Paciente) -> Unit,
     onAgregar: () -> Unit
@@ -277,6 +288,11 @@ private fun ListaPacientesScreen(
                     FilaOpcion(Icons.Filled.Lock, "Cambiar PIN", MaterialTheme.coloresExtra.verde) {
                         cambiandoPin = true
                     }
+                    FilaOpcion(
+                        ImageVector.vectorResource(R.drawable.ic_respaldo),
+                        "Respaldo de datos",
+                        MaterialTheme.coloresExtra.azul
+                    ) { onRespaldo() }
                     FilaOpcion(Icons.Filled.Info, "Aviso de privacidad", MaterialTheme.coloresExtra.lavanda) {
                         leyendoAviso = true
                     }
