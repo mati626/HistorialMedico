@@ -270,18 +270,25 @@ internal fun BotonAgregar(texto: String, habilitado: Boolean, onClick: () -> Uni
 
 //boton Volver y titulo arriba de las listas y formularios, null = sin titulo
 @Composable
-internal fun BarraVolver(titulo: String?, onVolver: () -> Unit) {
+internal fun BarraVolver(titulo: String?, onVolver: () -> Unit, icono: Painter? = null, tono: Tono? = null) {
     TextButton(onClick = onVolver) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
         Spacer(Modifier.width(8.dp))
         Text("Volver")
     }
     if (titulo != null) {
-        Text(
-            titulo,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
+        //el mismo icono y color de la tarjeta que abrio la pantalla, asi se sabe donde se esta
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icono != null && tono != null) {
+                IconoConFondo(icono, tono, tamano = 44.dp)
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(
+                titulo,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
         Spacer(Modifier.height(12.dp))
     }
 }
