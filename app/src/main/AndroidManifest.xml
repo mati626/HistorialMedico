@@ -43,6 +43,9 @@
             android:name=".alarms.RecordatorioReceiver"
             android:exported="false"/>
         <receiver
+            android:name=".alarms.TomadaReceiver"
+            android:exported="false"/>
+        <receiver
             android:name=".alarms.BootReceiver"
             android:exported="false">
             <intent-filter>
